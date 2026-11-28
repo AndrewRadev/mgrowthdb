@@ -742,9 +742,15 @@ CREATE TABLE Taxa (
   `name` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   id int NOT NULL AUTO_INCREMENT,
   updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `rank` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  division varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  parentNcbiId varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  speciesNcbiId varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  genusNcbiId varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  isCanonical tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (id),
-  UNIQUE KEY Taxa_ncbiId (ncbiId),
-  UNIQUE KEY Taxa_name (`name`)
+  KEY Taxa_ncbiId (ncbiId),
+  KEY Taxa_name (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -940,8 +946,10 @@ INSERT INTO MigrationVersions VALUES
 (112,'2026_10_04_101309_create_demo_projects','2026-10-05 12:34:58'),
 (113,'2026_10_06_112526_add_logo_to_demo_projects','2026-10-06 09:12:33'),
 (114,'2026_10_27_140728_increase_measurement_value_size','2026-10-27 13:10:54'),
-(119,'2026_11_17_110736_create_media_tables','2026-11-17 16:38:25'),
-(122,'2026_11_19_155825_create_medium_ingredients','2026-11-19 15:02:10'),
-(124,'2026_11_24_110012_add_medium_id_to_compartments','2026-11-24 10:02:42'),
-(126,'2026_11_24_114650_remove_mandatory_medium_name_from_compartments','2026-11-24 10:47:57');
+(115,'2026_11_17_110736_create_media_tables','2026-11-25 12:22:44'),
+(116,'2026_11_19_155825_create_medium_ingredients','2026-11-25 12:22:44'),
+(117,'2026_11_24_110012_add_medium_id_to_compartments','2026-11-25 12:22:44'),
+(118,'2026_11_24_114650_remove_mandatory_medium_name_from_compartments','2026-11-25 12:22:44'),
+(123,'2026_11_26_162005_add_taxonomy_fields_to_taxa','2026-11-27 10:25:03'),
+(125,'2026_11_27_114809_remove_unique_constraints_from_taxa','2026-11-27 10:52:17');
 

@@ -26,6 +26,15 @@ class Taxon(OrmBase):
     ncbiId: Mapped[int] = mapped_column(sql.Integer)
     name:   Mapped[str] = mapped_column(sql.String(512))
 
+    isCanonical: Mapped[bool] = mapped_column(sql.Boolean)
+
+    parentNcbiId:  Mapped[int] = mapped_column(sql.Integer)
+    speciesNcbiId: Mapped[int] = mapped_column(sql.Integer)
+    genusNcbiId:   Mapped[int] = mapped_column(sql.Integer)
+
+    rank:     Mapped[str] = mapped_column(sql.String(30))
+    division: Mapped[str] = mapped_column(sql.String(30))
+
     studyStrains: Mapped[List['StudyStrain']] = relationship(
         back_populates="taxon"
     )
