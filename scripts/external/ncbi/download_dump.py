@@ -6,7 +6,7 @@ from datetime import datetime, UTC
 
 from long_task_printer import print_with_time
 
-from app.model.lib.util import download_file, untar
+from app.model.lib.util import download_http_file, untar
 
 # Relative import of a selection function:
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
@@ -32,7 +32,7 @@ with print_with_time("Downloading and extracting JensenLab data dump"):
     jensenlab_url = 'https://download.jensenlab.org/organisms_dictionary.tar.gz'
     organisms_tar_gz_path = base_dir_path / 'organisms_dictionary.tar.gz'
 
-    download_file(jensenlab_url, organisms_tar_gz_path)
+    download_http_file(jensenlab_url, organisms_tar_gz_path)
     untar(organisms_tar_gz_path, organisms_dir_path, file_list=[
         'organisms_entities.tsv',
         'organisms_groups.tsv',
