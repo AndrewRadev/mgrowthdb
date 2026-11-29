@@ -6,9 +6,9 @@ def up(conn):
         ALTER TABLE Taxa
         ADD `rank` VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
         ADD division VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
-        ADD parentNcbiId varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
-        ADD speciesNcbiId varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
-        ADD genusNcbiId varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
+        ADD parentNcbiId INT,
+        ADD speciesNcbiId INT,
+        ADD genusNcbiId INT
     """
     conn.execute(sql.text(query))
 

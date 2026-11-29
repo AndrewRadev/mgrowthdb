@@ -71,7 +71,7 @@ class DatabaseTest(unittest.TestCase):
     def create_taxon(self, **params):
         self.ncbi_id = getattr(self, 'ncbi_id', 0) + 1
         params = {
-            'ncbiId': str(self.ncbi_id),
+            'ncbiId': self.ncbi_id,
             'name':   f"Taxon {self.ncbi_id}",
             **params,
         }

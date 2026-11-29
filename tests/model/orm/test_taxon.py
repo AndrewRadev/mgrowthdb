@@ -101,6 +101,60 @@ class TestTaxon(DatabaseTest):
         self.assertEqual(len(results), 1)
         self.assertTrue(has_more)
 
+    def test_move_ncbi_ids(self):
+        t1 = self.create_taxon(ncbiId=1234, name="Taxon 1")
+        t2 = self.create_taxon(ncbiId=1234, name="Alias of Taxon 1")
+
+        Taxon.move_ncbi_ids(self.db_session, 1234, 5678)
+
+        self.db_session.refresh(t1)
+        self.db_session.refresh(t2)
+
+        self.assertEqual(t1.ncbiId, 5678)
+        self.assertEqual(t1.name, "Taxon 1")
+
+        self.assertEqual(t2.ncbiId, 5678)
+        self.assertEqual(t2.name, "Alias of Taxon 1")
+
+        # No error for nonexistent ids
+        Taxon.move_ncbi_ids(self.db_session, 9999, 5678)
+
+    def test_update_from_ncbi_data(self):
+        t1 = self.create_taxon(ncbiId=1000, name="Escherichia")
+        t2 = self.create_taxon(ncbiId=2000, name="E. coli")
+        t3 = self.create_taxon(ncbiId=3000, name="E. coli K-12")
+
+        data = {
+            # Parent not in data dump, so will be ignored:
+            '1000': {'tax_id': '1000', 'name': 'Escherichia',  'rank': 'genus',   'division': 'Bacteria', 'parent_id': None},
+            '2000': {'tax_id': '1001', 'name': 'E. coli',      'rank': 'species', 'division': 'Bacteria', 'parent_id': '1000'},
+            '3000': {'tax_id': '1002', 'name': 'E. coli K-12', 'rank': 'strain',  'division': 'Bacteria', 'parent_id': '2000'},
+        }
+
+        t1.update_from_ncbi_data(data['1000'], data)
+        self.db_session.commit()
+        self.db_session.refresh(t1)
+
+        self.assertEqual(t1.parentNcbiId, None)
+        self.assertEqual(t1.speciesNcbiId, None)
+        self.assertEqual(t1.genusNcbiId, 1000)
+
+        t2.update_from_ncbi_data(data['2000'], data)
+        self.db_session.commit()
+        self.db_session.refresh(t2)
+
+        self.assertEqual(t2.parentNcbiId, t1.ncbiId)
+        self.assertEqual(t2.speciesNcbiId, t2.ncbiId)
+        self.assertEqual(t2.genusNcbiId, t1.ncbiId)
+
+        t3.update_from_ncbi_data(data['3000'], data)
+        self.db_session.commit()
+        self.db_session.refresh(t3)
+
+        self.assertEqual(t3.parentNcbiId, t2.ncbiId)
+        self.assertEqual(t3.speciesNcbiId, t2.ncbiId)
+        self.assertEqual(t3.genusNcbiId, t1.ncbiId)
+
 
 if __name__ == '__main__':
     unittest.main()

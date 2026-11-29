@@ -26,7 +26,7 @@ class Taxon(OrmBase):
     ncbiId: Mapped[int] = mapped_column(sql.Integer)
     name:   Mapped[str] = mapped_column(sql.String(512))
 
-    isCanonical: Mapped[bool] = mapped_column(sql.Boolean)
+    isCanonical: Mapped[bool] = mapped_column(sql.Boolean, nullable=False, default=True)
 
     parentNcbiId:  Mapped[int] = mapped_column(sql.Integer)
     speciesNcbiId: Mapped[int] = mapped_column(sql.Integer)
@@ -81,3 +81,37 @@ class Taxon(OrmBase):
         has_more = (page * per_page < total_count)
 
         return results, has_more
+
+    @staticmethod
+    def move_ncbi_ids(db_session, old_id, new_id):
+        db_session.execute(
+            sql.update(Taxon)
+            .where(Taxon.ncbiId == old_id)
+            .values(ncbiId=new_id)
+        )
+
+    def update_from_ncbi_data(self, data_entry, data_dump):
+        parent_id = data_entry['parent_id']
+
+        if self.name != data_entry['name']:
+            self.name = data_entry['name']
+
+        self.rank         = data_entry['rank']
+        self.division     = data_entry['division']
+        self.parentNcbiId = parent_id
+
+        if self.rank == 'genus':
+            self.genusNcbiId = self.ncbiId
+        elif self.rank == 'species':
+            self.speciesNcbiId = self.ncbiId
+
+        if parent_entry := data_dump.get(parent_id):
+            if parent_entry['rank'] == 'genus':
+                self.genusNcbiId = parent_id
+            if parent_entry['rank'] == 'species':
+                self.speciesNcbiId = parent_id
+
+                grandparent_id = parent_entry['parent_id']
+                if grandparent_entry := data_dump.get(parent_entry['parent_id']):
+                    if grandparent_entry['rank'] == 'genus':
+                        self.genusNcbiId = grandparent_id
