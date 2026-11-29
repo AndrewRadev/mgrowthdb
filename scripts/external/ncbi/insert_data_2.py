@@ -56,3 +56,4 @@ with get_session() as db_session:
         sql.delete(Taxon)
         .where(Taxon.rank.is_(None), Taxon.division.is_(None))
     )
+    db_session.commit()
