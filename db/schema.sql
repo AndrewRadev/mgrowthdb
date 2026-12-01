@@ -747,7 +747,9 @@ CREATE TABLE Taxa (
   parentNcbiId int DEFAULT NULL,
   speciesNcbiId int DEFAULT NULL,
   genusNcbiId int DEFAULT NULL,
-  isCanonical tinyint(1) NOT NULL DEFAULT '1',
+  canonicalId int DEFAULT NULL,
+  straininfoStrainId int DEFAULT NULL,
+  straininfoDepositId int DEFAULT NULL,
   PRIMARY KEY (id),
   KEY Taxa_name (`name`),
   KEY Taxa_ncbiIds (ncbiId,speciesNcbiId,genusNcbiId)
@@ -946,11 +948,12 @@ INSERT INTO MigrationVersions VALUES
 (112,'2026_10_04_101309_create_demo_projects','2026-10-05 12:34:58'),
 (113,'2026_10_06_112526_add_logo_to_demo_projects','2026-10-06 09:12:33'),
 (114,'2026_10_27_140728_increase_measurement_value_size','2026-10-27 13:10:54'),
-(115,'2026_11_17_110736_create_media_tables','2026-11-29 16:15:09'),
-(116,'2026_11_19_155825_create_medium_ingredients','2026-11-29 16:15:09'),
-(117,'2026_11_24_110012_add_medium_id_to_compartments','2026-11-29 16:15:09'),
-(118,'2026_11_24_114650_remove_mandatory_medium_name_from_compartments','2026-11-29 16:15:09'),
-(119,'2026_11_26_162005_add_taxonomy_fields_to_taxa','2026-11-29 16:15:09'),
-(120,'2026_11_27_114809_remove_unique_constraints_from_taxa','2026-11-29 16:15:14'),
-(121,'2026_11_28_174630_add_indexes_to_taxon_species_id_and_genus_id','2026-11-29 16:15:16');
+(115,'2026_11_17_110736_create_media_tables','2026-11-25 13:51:33'),
+(116,'2026_11_19_155825_create_medium_ingredients','2026-11-25 13:51:34'),
+(117,'2026_11_24_110012_add_medium_id_to_compartments','2026-11-25 13:51:34'),
+(118,'2026_11_24_114650_remove_mandatory_medium_name_from_compartments','2026-11-25 13:51:34'),
+(119,'2026_11_26_162005_add_taxonomy_fields_to_taxa','2026-12-01 15:50:12'),
+(120,'2026_11_27_114809_remove_unique_constraints_from_taxa','2026-12-01 15:50:17'),
+(121,'2026_11_28_174630_add_indexes_to_taxon_species_id_and_genus_id','2026-12-01 15:50:19'),
+(122,'2026_12_01_142244_add_straininfo_fields_to_taxa','2026-12-01 15:50:19');
 

@@ -104,11 +104,13 @@ class TestTaxon(DatabaseTest):
     def test_move_ncbi_ids(self):
         t1 = self.create_taxon(ncbiId=1234, name="Taxon 1")
         t2 = self.create_taxon(ncbiId=1234, name="Alias of Taxon 1")
+        t3 = self.create_taxon(ncbiId=6000, name="Existing taxon")
 
         Taxon.move_ncbi_ids(self.db_session, 1234, 5678)
 
         self.db_session.refresh(t1)
         self.db_session.refresh(t2)
+        self.db_session.refresh(t3)
 
         self.assertEqual(t1.ncbiId, 5678)
         self.assertEqual(t1.name, "Taxon 1")
@@ -118,6 +120,15 @@ class TestTaxon(DatabaseTest):
 
         # No error for nonexistent ids
         Taxon.move_ncbi_ids(self.db_session, 9999, 5678)
+
+        # Does not move a taxon to an existing one, just deletes it
+        Taxon.move_ncbi_ids(self.db_session, 5678, 6000)
+
+        self.assertIsNone(self.db_session.get(Taxon, t1.id))
+        self.assertIsNone(self.db_session.get(Taxon, t2.id))
+        self.db_session.refresh(t3)
+
+        self.assertEqual(t3.name, "Existing taxon")
 
     def test_update_from_ncbi_data(self):
         t1 = self.create_taxon(ncbiId=1000, name="Escherichia")

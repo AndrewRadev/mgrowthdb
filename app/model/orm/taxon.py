@@ -7,6 +7,7 @@ from sqlalchemy.orm import (
     mapped_column,
     relationship,
 )
+from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.model.orm.orm_base import OrmBase
 
@@ -26,8 +27,7 @@ class Taxon(OrmBase):
     ncbiId: Mapped[int] = mapped_column(sql.Integer)
     name:   Mapped[str] = mapped_column(sql.String(512))
 
-    isCanonical: Mapped[bool] = mapped_column(sql.Boolean, nullable=False, default=True)
-
+    canonicalId: Mapped[int] = mapped_column(sql.Integer)
     parentNcbiId:  Mapped[int] = mapped_column(sql.Integer)
     speciesNcbiId: Mapped[int] = mapped_column(sql.Integer)
     genusNcbiId:   Mapped[int] = mapped_column(sql.Integer)
@@ -35,9 +35,16 @@ class Taxon(OrmBase):
     rank:     Mapped[str] = mapped_column(sql.String(30))
     division: Mapped[str] = mapped_column(sql.String(30))
 
+    straininfoStrainId:  Mapped[int] = mapped_column(sql.Integer)
+    straininfoDepositId: Mapped[int] = mapped_column(sql.Integer)
+
     studyStrains: Mapped[List['StudyStrain']] = relationship(
         back_populates="taxon"
     )
+
+    @hybrid_property
+    def isCanonical(self):
+        return self.canonicalId == None
 
     @property
     def short_name(self):
@@ -84,11 +91,20 @@ class Taxon(OrmBase):
 
     @staticmethod
     def move_ncbi_ids(db_session, old_id, new_id):
-        db_session.execute(
-            sql.update(Taxon)
-            .where(Taxon.ncbiId == old_id)
-            .values(ncbiId=new_id)
-        )
+        existing_taxon = db_session.scalars(
+            sql.select(Taxon)
+            .where(Taxon.ncbiId == new_id)
+            .limit(1)
+        ).one_or_none()
+
+        if existing_taxon:
+            db_session.execute(sql.delete(Taxon).where(Taxon.ncbiId == old_id))
+        else:
+            db_session.execute(
+                sql.update(Taxon)
+                .where(Taxon.ncbiId == old_id)
+                .values(ncbiId=new_id)
+            )
 
     def update_from_ncbi_data(self, data_entry, data_dump):
         parent_id = data_entry['parent_id']
@@ -112,6 +128,6 @@ class Taxon(OrmBase):
                 self.speciesNcbiId = parent_id
 
                 grandparent_id = parent_entry['parent_id']
-                if grandparent_entry := data_dump.get(parent_entry['parent_id']):
+                if grandparent_entry := data_dump.get(grandparent_id):
                     if grandparent_entry['rank'] == 'genus':
                         self.genusNcbiId = grandparent_id

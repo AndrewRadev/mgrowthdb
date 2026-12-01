@@ -35,7 +35,7 @@ with get_session() as db_session:
                 sql.select(Taxon)
                 .where(
                     Taxon.ncbiId == int(tax_id),
-                    Taxon.isCanonical == True,
+                    Taxon.isCanonical,
                 )
                 .limit(1)
             ).one_or_none()
@@ -49,11 +49,4 @@ with get_session() as db_session:
             db_session.commit()
             modified_count = 0
 
-    db_session.commit()
-
-    # Delete records with no rank and division:
-    db_session.execute(
-        sql.delete(Taxon)
-        .where(Taxon.rank.is_(None), Taxon.division.is_(None))
-    )
     db_session.commit()

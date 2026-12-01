@@ -11,7 +11,7 @@ def up(conn):
         DROP INDEX Taxa_name,
         ADD INDEX Taxa_ncbiId (ncbiId),
         ADD INDEX Taxa_name (name),
-        ADD isCanonical tinyint(1) NOT NULL DEFAULT '1'
+        ADD canonicalId int DEFAULT NULL
     """
     conn.execute(sql.text(query))
 
@@ -20,7 +20,7 @@ def down(conn):
     # Can't make indexes unique after there have been duplicates, so ignore the
     # index changes going back.
 
-    query = "ALTER TABLE Taxa DROP isCanonical"
+    query = "ALTER TABLE Taxa DROP canonicalId"
     conn.execute(sql.text(query))
 
 
