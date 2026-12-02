@@ -101,8 +101,19 @@ class StudySearch:
             order_clauses = (sql.func.count(StudyMetabolite.id.distinct()).desc(), *order_clauses)
 
         if self.ncbiIds:
-            db_query       = db_query.join(StudyStrain).where(StudyStrain.ncbiId.in_(self.ncbiIds))
-            db_count_query = db_count_query.join(StudyStrain).where(StudyStrain.ncbiId.in_(self.ncbiIds))
+            apply_query = lambda q: (
+                q
+                .join(StudyStrain)
+                .join(Taxon)
+                .where(sql.or_(
+                    Taxon.ncbiId.in_(self.ncbiIds),
+                    Taxon.speciesNcbiId.in_(self.ncbiIds),
+                    Taxon.genusNcbiId.in_(self.ncbiIds),
+                ))
+            )
+
+            db_query       = apply_query(db_query)
+            db_count_query = apply_query(db_count_query)
 
             order_clauses = (sql.func.count(StudyStrain.ncbiId.distinct()).desc(), *order_clauses)
 

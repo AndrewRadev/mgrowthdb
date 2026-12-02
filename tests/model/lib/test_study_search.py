@@ -146,6 +146,54 @@ class TestStudySearch(DatabaseTest):
         self._assertEqualPublicIds(search.fetch_results(), [s1])
         self.assertFalse(search.has_more)
 
+    def test_strain_query_for_parent_taxa(self):
+        admin = self.create_user(isAdmin=True)
+
+        roseburia_genus = self.create_taxon(name="Roseburia", rank="genus")
+        roseburia_intestinalis = self.create_taxon(
+            name="Roseburia intestinalis",
+            rank="species",
+            genusNcbiId=roseburia_genus.ncbiId,
+        )
+        roseburia_intestinalis_l1 = self.create_taxon(
+            name="Roseburia intestinalis L1-84",
+            rank="strain",
+            speciesNcbiId=roseburia_intestinalis.ncbiId,
+            genusNcbiId=roseburia_genus.ncbiId,
+        )
+        roseburia_intestinalis_dsm = self.create_taxon(
+            name="Roseburia intestinalis DSM 14610",
+            rank="strain",
+            ncbiId=roseburia_intestinalis_l1.ncbiId,
+            speciesNcbiId=roseburia_intestinalis.ncbiId,
+            genusNcbiId=roseburia_genus.ncbiId,
+            canonicalId=roseburia_intestinalis.id,
+        )
+
+        s1 = self.create_study()
+        self.create_study_strain(studyId=s1.publicId, taxonId=roseburia_genus.id)
+
+        s2 = self.create_study()
+        self.create_study_strain(studyId=s2.publicId, taxonId=roseburia_intestinalis.id)
+
+        s3 = self.create_study()
+        self.create_study_strain(studyId=s3.publicId, taxonId=roseburia_intestinalis_l1.id)
+
+        # Search by strain:
+        search = StudySearch(self.db_session, user=admin, ncbiIds=[roseburia_intestinalis_l1.ncbiId])
+        self._assertEqualPublicIds(search.fetch_results(), [s3])
+
+        search = StudySearch(self.db_session, user=admin, ncbiIds=[roseburia_intestinalis_dsm.ncbiId])
+        self._assertEqualPublicIds(search.fetch_results(), [s3])
+
+        # Search by species:
+        search = StudySearch(self.db_session, user=admin, ncbiIds=[roseburia_intestinalis.ncbiId])
+        self._assertEqualPublicIds(search.fetch_results(), [s3, s2])
+
+        # Search by genus:
+        search = StudySearch(self.db_session, user=admin, ncbiIds=[roseburia_genus.ncbiId])
+        self._assertEqualPublicIds(search.fetch_results(), [s3, s2, s1])
+
     def test_metabolite_query(self):
         admin = self.create_user(isAdmin=True)
 
