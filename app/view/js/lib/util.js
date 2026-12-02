@@ -68,7 +68,7 @@ function select2Highlighter(state) {
     '</span>',
   );
 
-  return $(`<div>${text}</div>`);
+  return $(`<div><div>${text}</div></div>`);
 }
 
 function select2WithDescription(state) {

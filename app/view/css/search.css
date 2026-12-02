@@ -10,8 +10,7 @@
     font-size: 14px;
 
     .rank {
-      align-self: flex-start;
-
+      align-self: center;
       margin-left: auto;
       font-size: 12px;
       border-radius: var(--border-radius);
