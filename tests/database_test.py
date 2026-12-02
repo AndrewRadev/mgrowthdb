@@ -182,16 +182,19 @@ class DatabaseTest(unittest.TestCase):
         return self._create_orm_record(Bioreplicate, params)
 
     def create_study_strain(self, **params):
+        taxon_name    = params.get('taxon', {}).get('name', 'Member 1')
+        taxon_ncbi_id = params.get('taxon', {}).get('ncbiId', None)
+
         study_id = self._get_or_create_dependency(params, 'studyId', ('study', 'publicId'))
         taxon_id = self._get_or_create_dependency(params, 'taxonId', ('taxon', 'id'))
 
         params = {
-            'name':        'Member 1',
-            'description': 'Member 1',
+            'name':        taxon_name,
+            'ncbiId':      taxon_ncbi_id,
+            'description': taxon_name,
             'studyId':     study_id,
             'defined':     True,
             'taxonId':     taxon_id,
-            'ncbiId':      params.get('taxon', {}).get('ncbiId', None),
             **params,
         }
 

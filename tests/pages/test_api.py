@@ -320,7 +320,6 @@ class TestApiPages(PageTest):
             data=json.dumps(payload),
         )
         response_json = self._get_json(response)
-        print(response_json)
         self.assertEqual(response.status, '200 OK')
         self.db_session.commit()
 
@@ -437,8 +436,8 @@ class TestApiPages(PageTest):
         b3 = self.create_bioreplicate(experimentId=self.create_experiment(studyId=s2.publicId).publicId)
         b4 = self.create_bioreplicate(experimentId=self.create_experiment(studyId=s2.publicId).publicId)
 
-        roseburia = self.create_study_strain(name='Roseburia')
-        blautia   = self.create_study_strain(name='Blautia')
+        roseburia = self.create_study_strain(taxon=dict(name='Roseburia', ncbiId=1))
+        blautia   = self.create_study_strain(taxon=dict(name='Blautia', ncbiId=2))
 
         glucose   = self.create_metabolite(name="glucose")
         trehalose = self.create_metabolite(name="trehalose")
