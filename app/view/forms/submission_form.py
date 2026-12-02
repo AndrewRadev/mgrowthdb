@@ -194,6 +194,8 @@ class SubmissionForm:
 
             if taxon := self.db_session.get(Taxon, strain['species']):
                 strain['species_name'] = taxon.name
+            else:
+                strain['species_name'] = None
 
         # Save new strains
         self.submission.studyDesign['custom_strains'] = data['custom_strains']
