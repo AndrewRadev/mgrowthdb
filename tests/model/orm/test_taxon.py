@@ -39,7 +39,7 @@ class TestTaxon(DatabaseTest):
         # Results match an optional starting bracket, ordered by name
         results, _ = Taxon.search_by_name(self.db_session, 'Clost')
         self.assertEqual(
-            ['[Clostridium] hiranonis (NCBI:2)', 'Clostridioides difficile (NCBI:1)'],
+            ['Clostridioides difficile (NCBI:1)', '[Clostridium] hiranonis (NCBI:2)'],
             [r['text'] for r in results]
         )
 
@@ -137,9 +137,11 @@ class TestTaxon(DatabaseTest):
 
         data = {
             # Parent not in data dump, so will be ignored:
-            '1000': {'tax_id': '1000', 'name': 'Escherichia',  'rank': 'genus',   'division': 'Bacteria', 'parent_id': None},
-            '2000': {'tax_id': '1001', 'name': 'E. coli',      'rank': 'species', 'division': 'Bacteria', 'parent_id': '1000'},
-            '3000': {'tax_id': '1002', 'name': 'E. coli K-12', 'rank': 'strain',  'division': 'Bacteria', 'parent_id': '2000'},
+            '1000': {'tax_id': '1000', 'name': 'Escherichia', 'rank': 'genus', 'division': 'Bacteria', 'parent_id': None},
+            # This record should be skipped over for species/genus calculation:
+            '1500': {'tax_id': '1500', 'name': 'Escherichia+', 'rank': '<ignored>', 'division': 'Bacteria', 'parent_id': '1000'},
+            '2000': {'tax_id': '2000', 'name': 'E. coli',      'rank': 'species',   'division': 'Bacteria', 'parent_id': '1500'},
+            '3000': {'tax_id': '3000', 'name': 'E. coli K-12', 'rank': 'strain',    'division': 'Bacteria', 'parent_id': '2000'},
         }
 
         t1.update_from_ncbi_data(data['1000'], data)
@@ -154,7 +156,7 @@ class TestTaxon(DatabaseTest):
         self.db_session.commit()
         self.db_session.refresh(t2)
 
-        self.assertEqual(t2.parentNcbiId, t1.ncbiId)
+        self.assertEqual(t2.parentNcbiId, 1500)
         self.assertEqual(t2.speciesNcbiId, t2.ncbiId)
         self.assertEqual(t2.genusNcbiId, t1.ncbiId)
 
@@ -165,6 +167,10 @@ class TestTaxon(DatabaseTest):
         self.assertEqual(t3.parentNcbiId, t2.ncbiId)
         self.assertEqual(t3.speciesNcbiId, t2.ncbiId)
         self.assertEqual(t3.genusNcbiId, t1.ncbiId)
+
+    def test_generate_searchable_name(self):
+        self.assertEqual(Taxon.generate_searchable_name('Roseburia intestinalis L1-82'), 'roseburia intestinalis l1-82')
+        self.assertEqual(Taxon.generate_searchable_name('[Clostridioides] difficile'), 'clostridioides difficile')
 
 
 if __name__ == '__main__':

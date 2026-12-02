@@ -638,9 +638,12 @@ CREATE TABLE StudyStrains (
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
   assemblyGenBankId varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   userUniqueID varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  taxonId int DEFAULT NULL,
   PRIMARY KEY (id),
   KEY fk_1 (studyId),
-  CONSTRAINT Strains_fk_1 FOREIGN KEY (studyId) REFERENCES Studies (publicId) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY StudyStrains_taxonId (taxonId),
+  CONSTRAINT Strains_fk_1 FOREIGN KEY (studyId) REFERENCES Studies (publicId) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT StudyStrains_taxonId FOREIGN KEY (taxonId) REFERENCES Taxa (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -750,9 +753,11 @@ CREATE TABLE Taxa (
   canonicalId int DEFAULT NULL,
   straininfoStrainId int DEFAULT NULL,
   straininfoDepositId int DEFAULT NULL,
+  searchableName varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   PRIMARY KEY (id),
   KEY Taxa_name (`name`),
-  KEY Taxa_ncbiIds (ncbiId,speciesNcbiId,genusNcbiId)
+  KEY Taxa_ncbiIds (ncbiId,speciesNcbiId,genusNcbiId),
+  KEY Taxa_searchableName (searchableName)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -952,8 +957,10 @@ INSERT INTO MigrationVersions VALUES
 (116,'2026_11_19_155825_create_medium_ingredients','2026-11-25 13:51:34'),
 (117,'2026_11_24_110012_add_medium_id_to_compartments','2026-11-25 13:51:34'),
 (118,'2026_11_24_114650_remove_mandatory_medium_name_from_compartments','2026-11-25 13:51:34'),
-(119,'2026_11_26_162005_add_taxonomy_fields_to_taxa','2026-12-01 15:50:12'),
-(120,'2026_11_27_114809_remove_unique_constraints_from_taxa','2026-12-01 15:50:17'),
-(121,'2026_11_28_174630_add_indexes_to_taxon_species_id_and_genus_id','2026-12-01 15:50:19'),
-(122,'2026_12_01_142244_add_straininfo_fields_to_taxa','2026-12-01 15:50:19');
+(119,'2026_11_26_162005_add_taxonomy_fields_to_taxa','2026-12-02 11:32:22'),
+(120,'2026_11_27_114809_remove_unique_constraints_from_taxa','2026-12-02 11:32:26'),
+(121,'2026_11_28_174630_add_indexes_to_taxon_species_id_and_genus_id','2026-12-02 11:32:28'),
+(122,'2026_12_01_142244_add_straininfo_fields_to_taxa','2026-12-02 11:32:28'),
+(123,'2026_12_02_113540_add_searchable_name_to_taxa','2026-12-02 11:32:44'),
+(125,'2026_12_02_123036_add_taxon_id_to_study_strains','2026-12-02 11:33:17');
 

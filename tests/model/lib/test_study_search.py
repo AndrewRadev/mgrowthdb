@@ -115,14 +115,14 @@ class TestStudySearch(DatabaseTest):
         blautia   = self.create_taxon(name="Blautia")
 
         s1 = self.create_study()
-        self.create_study_strain(studyId=s1.publicId, ncbiId=roseburia.ncbiId)
-        self.create_study_strain(studyId=s1.publicId, ncbiId=blautia.ncbiId)
+        self.create_study_strain(studyId=s1.publicId, taxonId=roseburia.id, ncbiId=roseburia.ncbiId)
+        self.create_study_strain(studyId=s1.publicId, taxonId=blautia.id, ncbiId=blautia.ncbiId)
 
         s2 = self.create_study()
-        self.create_study_strain(studyId=s2.publicId, ncbiId=roseburia.ncbiId)
+        self.create_study_strain(studyId=s2.publicId, taxonId=roseburia.id, ncbiId=roseburia.ncbiId)
 
         s3 = self.create_study()
-        self.create_study_strain(studyId=s3.publicId, ncbiId=blautia.ncbiId)
+        self.create_study_strain(studyId=s3.publicId, taxonId=blautia.id, ncbiId=blautia.ncbiId)
 
         # No connected strains, will not be returned:
         _s4 = self.create_study()

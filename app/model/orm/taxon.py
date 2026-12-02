@@ -27,6 +27,9 @@ class Taxon(OrmBase):
     ncbiId: Mapped[int] = mapped_column(sql.Integer)
     name:   Mapped[str] = mapped_column(sql.String(512))
 
+    # Name cleaned up for searching and ordering:
+    searchableName: Mapped[str] = mapped_column(sql.String(512))
+
     canonicalId: Mapped[int] = mapped_column(sql.Integer)
     parentNcbiId:  Mapped[int] = mapped_column(sql.Integer)
     speciesNcbiId: Mapped[int] = mapped_column(sql.Integer)
@@ -61,19 +64,15 @@ class Taxon(OrmBase):
 
         term_pattern = '%'.join(term.split()) + '%'
 
-        clauses = [sql.func.lower(Taxon.name).like(term_pattern)]
-        if not term_pattern.startswith('['):
-            # Special case: match strain names with a starting bracket
-            clauses.append(sql.func.lower(Taxon.name).like('[' + term_pattern))
-
         results = db_session.execute(
             sql.select(
                 Taxon.ncbiId,
                 Taxon.name,
+                Taxon.searchableName,
             )
             .distinct()
-            .where(sql.or_(*clauses))
-            .order_by(sql.func.lower(Taxon.name).asc())
+            .where(Taxon.searchableName.like(term_pattern))
+            .order_by(Taxon.searchableName.asc())
             .limit(limit)
             .offset(offset)
         ).all()
@@ -82,7 +81,7 @@ class Taxon(OrmBase):
 
         total_count = db_session.scalars(
             sql.select(sql.func.count(Taxon.ncbiId.distinct()))
-            .where(sql.func.lower(Taxon.name).like(term_pattern))
+            .where(Taxon.searchableName.like(term_pattern))
         ).one()
 
         has_more = (page * per_page < total_count)
@@ -106,11 +105,21 @@ class Taxon(OrmBase):
                 .values(ncbiId=new_id)
             )
 
+    @staticmethod
+    def generate_searchable_name(name):
+        searchable_name = name.strip().lower()
+
+        if searchable_name.startswith('['):
+            searchable_name = re.sub(r'^\[(.*?)\]', r'\1', searchable_name)
+
+        return searchable_name
+
     def update_from_ncbi_data(self, data_entry, data_dump):
         parent_id = data_entry['parent_id']
 
         if self.name != data_entry['name']:
             self.name = data_entry['name']
+            self.searchableName = Taxon.generate_searchable_name(self.name)
 
         self.rank         = data_entry['rank']
         self.division     = data_entry['division']
@@ -121,13 +130,16 @@ class Taxon(OrmBase):
         elif self.rank == 'species':
             self.speciesNcbiId = self.ncbiId
 
-        if parent_entry := data_dump.get(parent_id):
-            if parent_entry['rank'] == 'genus':
-                self.genusNcbiId = parent_id
-            if parent_entry['rank'] == 'species':
-                self.speciesNcbiId = parent_id
+        while parent_id is not None:
+            if parent_entry := data_dump.get(parent_id):
+                if parent_entry['rank'] == 'genus':
+                    self.genusNcbiId = parent_id
+                elif parent_entry['rank'] == 'species':
+                    self.speciesNcbiId = parent_id
 
-                grandparent_id = parent_entry['parent_id']
-                if grandparent_entry := data_dump.get(grandparent_id):
-                    if grandparent_entry['rank'] == 'genus':
-                        self.genusNcbiId = grandparent_id
+                if self.genusNcbiId is None or self.speciesNcbiId is None:
+                    parent_id = parent_entry['parent_id']
+                else:
+                    break
+            else:
+                break

@@ -22,13 +22,14 @@ class StudyStrain(OrmBase):
     description: Mapped[str]  = mapped_column(sql.String)
 
     defined: Mapped[bool] = mapped_column(sql.Boolean, nullable=False, default=True)
-    ncbiId:  Mapped[int]  = mapped_column(sql.ForeignKey("Taxa.ncbiId"))
+    ncbiId:  Mapped[int]  = mapped_column(sql.Integer)
 
     studyId: Mapped[str] = mapped_column(sql.ForeignKey('Studies.publicId'), nullable=False)
     study: Mapped['Study'] = relationship(back_populates="strains")
 
     userUniqueID: Mapped[str] = mapped_column(sql.String(100))
 
+    taxonId: Mapped[int] = mapped_column(sql.ForeignKey("Taxa.id"))
     taxon: Mapped['Taxon'] = relationship(back_populates="studyStrains")
 
     communityStrains: Mapped[List['CommunityStrain']] = relationship(
@@ -37,7 +38,7 @@ class StudyStrain(OrmBase):
     )
 
     @staticmethod
-    def search_by_name(db_session, term, page=1, per_page=10):
+    def search_by_name(db_session, term, page=1, per_page=20):
         from app.model.orm import Taxon
 
         term   = term.lower().strip()
@@ -51,33 +52,54 @@ class StudyStrain(OrmBase):
             term_pattern = '%'
             first_word = ''
 
-        clauses = [sql.func.lower(Taxon.name).like(term_pattern)]
-        if not term_pattern.startswith('['):
-            # Special case: match strain names with a starting bracket
-            clauses.append(sql.func.lower(Taxon.name).like('[' + term_pattern))
+        # Note: Consider canonical entries when we have straininfo strains
 
-        results = db_session.execute(
+        # Search through the targets, but also their species and genera. Only
+        # consider taxa that is present in studies:
+        cte = (
+            sql.select(
+                Taxon.ncbiId,
+                Taxon.speciesNcbiId,
+                Taxon.genusNcbiId,
+            )
+            .join(StudyStrain)
+        ).cte()
+
+        # Join the CTE to the results to extract names:
+        query = (
             sql.select(
                 Taxon.ncbiId,
                 Taxon.name,
+                Taxon.rank,
+                Taxon.searchableName,
+            )
+            .join_from(Taxon, cte, sql.or_(
+                Taxon.ncbiId == cte.c.ncbiId,
+                Taxon.ncbiId == cte.c.speciesNcbiId,
+                Taxon.ncbiId == cte.c.genusNcbiId,
+            ))
+            .where(
+                Taxon.searchableName.like(term_pattern),
+                Taxon.isCanonical,
             )
             .distinct()
-            .join(StudyStrain)
-            .where(sql.or_(*clauses))
             .order_by(
-                sql.func.locate(first_word, sql.func.lower(Taxon.name)).asc(),
-                sql.func.lower(Taxon.name).asc()
+                sql.func.locate(first_word, Taxon.searchableName).asc(),
+                Taxon.searchableName.asc()
             )
             .limit(limit)
             .offset(offset)
-        ).all()
+        )
 
-        results = [{'id': row[0], 'text': f"{row[1]} (NCBI:{row[0]})"} for row in results]
+        results = [
+            {'id': row[0], 'text': f"{row[1]} (NCBI:{row[0]})", 'extra': {'rank': row[2]}}
+            for row in db_session.execute(query).all()
+        ]
 
         total_count = db_session.scalars(
             sql.select(sql.func.count(Taxon.ncbiId.distinct()))
             .join(StudyStrain)
-            .where(sql.func.lower(Taxon.name).like(term_pattern))
+            .where(Taxon.searchableName.like(term_pattern))
         ).one()
         has_more = (page * per_page < total_count)
 

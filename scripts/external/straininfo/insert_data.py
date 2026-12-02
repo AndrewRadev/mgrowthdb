@@ -79,7 +79,10 @@ with get_session() as db_session:
                     if not straininfo_taxon:
                         # Initialize new taxon if an existing one to update
                         # wasn't found:
-                        straininfo_taxon = Taxon(name=strain_name)
+                        straininfo_taxon = Taxon(
+                            name=strain_name,
+                            searchableName=Taxon.generate_searchable_name(strain_name),
+                        )
 
                     straininfo_taxon.update(
                         ncbiId=canonical_taxon.ncbiId,

@@ -11,7 +11,18 @@ Page('.search-page', function($page) {
       cache: true,
       transport: select2TransportWithLoader($strainSelect),
     },
-    templateResult: select2Highlighter,
+    templateResult: function(state) {
+      let $item = select2Highlighter(state);
+      $item.addClass('search-ncbi-result');
+
+      if (state.extra) {
+        for (let [key, value] of Object.entries(state.extra)) {
+          $item.attr(`data-${key}`, value);
+        }
+      }
+
+      return $item;
+    }
   });
 
   // Initialize selection of metabolites

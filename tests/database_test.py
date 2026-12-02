@@ -70,9 +70,13 @@ class DatabaseTest(unittest.TestCase):
 
     def create_taxon(self, **params):
         self.ncbi_id = getattr(self, 'ncbi_id', 0) + 1
+
+        name = params.get('name', f"Taxon {self.ncbi_id}")
+
         params = {
-            'ncbiId': self.ncbi_id,
-            'name':   f"Taxon {self.ncbi_id}",
+            'ncbiId':         self.ncbi_id,
+            'name':           name,
+            'searchableName': Taxon.generate_searchable_name(name),
             **params,
         }
 
@@ -179,14 +183,15 @@ class DatabaseTest(unittest.TestCase):
 
     def create_study_strain(self, **params):
         study_id = self._get_or_create_dependency(params, 'studyId', ('study', 'publicId'))
-        ncbi_id  = self._get_or_create_dependency(params, 'ncbiId', ('taxon', 'ncbiId'))
+        taxon_id = self._get_or_create_dependency(params, 'taxonId', ('taxon', 'id'))
 
         params = {
             'name':        'Member 1',
             'description': 'Member 1',
             'studyId':     study_id,
             'defined':     True,
-            'ncbiId':      ncbi_id,
+            'taxonId':     taxon_id,
+            'ncbiId':      params.get('taxon', {}).get('ncbiId', None),
             **params,
         }
 

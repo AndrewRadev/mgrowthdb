@@ -41,7 +41,7 @@ with get_session() as db_session:
             ).one_or_none()
 
             if taxon:
-                taxon.update_from_ncbi_data(entry, data_dump)
+                taxon.update_from_ncbi_data(entry, data_dump['nodes'])
                 db_session.add(taxon)
                 modified_count += 1
 
