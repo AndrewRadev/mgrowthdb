@@ -15,10 +15,11 @@ Page('.search-page', function($page) {
       let $item = select2Highlighter(state);
       $item.addClass('search-ncbi-result');
 
-      if (state.extra) {
-        for (let [key, value] of Object.entries(state.extra)) {
-          $item.attr(`data-${key}`, value);
-        }
+      let extra = state.extra || {};
+
+      if (extra.rank) {
+        $item.attr('data-rank', extra.rank);
+        $item.append(`<span class="rank">${extra.rank}</span>`)
       }
 
       return $item;
@@ -40,6 +41,11 @@ Page('.search-page', function($page) {
         cache: true,
       },
       templateResult: select2Highlighter,
+      templateResult: function(state) {
+        let $item = select2Highlighter(state);
+        $item.addClass('search-metabolite-result');
+        return $item;
+      }
     });
 
     $select.trigger('change');

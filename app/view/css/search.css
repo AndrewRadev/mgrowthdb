@@ -1,10 +1,30 @@
 /* Select2 results are floating, so we need to put these at the top level */
 .select2-results {
+  .search-metabolite-result {
+    font-size: 14px;
+  }
+  .search-ncbi-result {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    font-size: 14px;
+
+    .rank {
+      align-self: flex-start;
+
+      margin-left: auto;
+      font-size: 12px;
+      border-radius: var(--border-radius);
+      background: var(--dark-blue);
+      color: #ddd;
+      padding: 0 6px;
+    }
+  }
   .search-ncbi-result[data-rank="species"] {
-    padding-left: 20px;
+    padding-left: 12px;
   }
   .search-ncbi-result[data-rank="strain"] {
-    padding-left: 40px;
+    padding-left: 24px;
   }
 }
 
