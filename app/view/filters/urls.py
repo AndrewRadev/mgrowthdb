@@ -12,6 +12,17 @@ def ncbi_url(ncbi_id):
     return f"https://www.ncbi.nlm.nih.gov/datasets/taxonomy/{ncbi_id}/"
 
 
+def straininfo_url(straininfo_ids):
+    strain_id, deposit_id = straininfo_ids
+
+    url = f"https://straininfo.dsmz.de/strain/{strain_id}"
+
+    if deposit_id:
+        url += f"?SI-DP{deposit_id}"
+
+    return url
+
+
 def chebi_url(chebi_id):
     return f"https://www.ebi.ac.uk/chebi/searchId.do?chebiId={chebi_id}"
 

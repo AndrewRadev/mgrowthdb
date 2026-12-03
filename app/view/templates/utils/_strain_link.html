@@ -1,6 +1,8 @@
 {% macro render_strain_link(strain, strong=False) %}
   {% if strain.defined: %}
-    {{ strain.ncbiId|ncbi_url|external_link(strain.name) }}
+    <a href="{{ url_for('taxon_show_page', id=strain.taxonId) }}">
+      {{ strain.name }}
+    </a>
   {% else: %}
     {{ strain.name }}
 
@@ -10,7 +12,7 @@
     {% endif %}
 
     <div style="display: inline-block" class="smaller">
-      (derived from {{ strain.ncbiId|ncbi_url|external_link("NCBI:{}".format(strain.ncbiId), tooltip=strain.taxon.name) }})
+      (derived from <a href="{{ url_for('taxon_show_page', id=strain.taxon.id) }}">{{ strain.taxon.name }}</a>)
     </div>
   {% endif %}
 {% endmacro %}

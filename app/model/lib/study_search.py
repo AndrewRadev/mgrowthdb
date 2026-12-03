@@ -130,7 +130,7 @@ class StudySearch:
     def fetch_taxa(self):
         return self.db_session.scalars(
             sql.select(Taxon)
-            .where(Taxon.ncbiId.in_(self.ncbiIds))
+            .where(Taxon.ncbiId.in_(self.ncbiIds), Taxon.isCanonical)
         ).all()
 
     def fetch_metabolites(self):

@@ -53,6 +53,15 @@ class Taxon(OrmBase):
     def short_name(self):
         return re.sub(r'^([A-Z])[A-Za-z]+ ', r'\1. ', self.name)
 
+    @property
+    def externalIdentifiers(self):
+        identifiers = [f"NCBI:{self.ncbiId}"]
+
+        if self.straininfoStrainId:
+            identifiers.append(f"SI:{self.straininfoStrainId}")
+
+        return identifiers
+
     @staticmethod
     def search_by_name(db_session, term, page=1, per_page=10):
         term = term.lower().strip()
