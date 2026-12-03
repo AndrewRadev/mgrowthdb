@@ -7,7 +7,7 @@ Page('.upload-page .step-content.step-2.active', function($step2) {
     theme: 'custom',
     minimumInputLength: 1,
     ajax: {
-      url: '/strains/completion/',
+      url: '/taxa/completion/',
       dataType: 'json',
       delay: 150,
       cache: true,
@@ -72,7 +72,7 @@ Page('.upload-page .step-content.step-2.active', function($step2) {
         width: '100%',
         minimumInputLength: 1,
         ajax: {
-          url: '/strains/completion/',
+          url: '/taxa/completion/',
           dataType: 'json',
           delay: 100,
           cache: true,

@@ -5,7 +5,7 @@ Page('.search-page', function($page) {
     width: '100%',
     theme: 'custom',
     ajax: {
-      url: '/strains/completion/?with-studies=1',
+      url: '/taxa/completion/?with-studies=1',
       dataType: 'json',
       delay: 150,
       cache: true,

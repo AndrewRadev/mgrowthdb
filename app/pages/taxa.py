@@ -6,7 +6,11 @@ from db import get_connection
 from app.model.orm import Taxon, StudyStrain
 
 
-def taxa_completion_json():
+def taxon_show_page():
+    pass
+
+
+def taxon_completion_json():
     term         = request.args.get('term', '')
     page         = int(request.args.get('page', '1'))
     with_studies = bool(request.args.get('with-studies', ''))
