@@ -17,27 +17,17 @@ Page('.upload-page .step-content.step-2.active', function($step2) {
   });
 
   $existingStrainSelect.on('change', function() {
-    let $form       = $existingStrainSelect.parents('form');
-    let $strainList = $form.find('.strain-list');
-    let template    = $form.find('template.strain-list-item').html();
-    let selectedIds = new Set($existingStrainSelect.val());
+    let $form          = $existingStrainSelect.parents('form');
+    let $strainPreview = $form.find('.js-strain-preview');
+    let selectedIds    = $existingStrainSelect.val();
 
-    $strainList.html('');
-
-    $(this).find('option').each(function() {
-      let $option = $(this);
-      let name    = $option.text().replace(/\s*\(NCBI:.*\)/, '');
-      let id      = $option.val();
-
-      if (!selectedIds.has(id)) {
-        return;
+    $.ajax({
+      url: $form.data('previewUrl'),
+      data: {'taxonIds': selectedIds.join(',')},
+      method: 'POST',
+      success: function(response) {
+        $strainPreview.html(response);
       }
-
-      let newListItemHtml = template.
-        replaceAll('${id}', id).
-        replaceAll('${name}', name);
-
-      $strainList.append($(newListItemHtml));
     });
   });
 

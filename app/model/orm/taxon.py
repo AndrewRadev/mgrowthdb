@@ -73,12 +73,8 @@ class Taxon(OrmBase):
 
         term_pattern = '%'.join(term.split()) + '%'
 
-        results = db_session.execute(
-            sql.select(
-                Taxon.ncbiId,
-                Taxon.name,
-                Taxon.searchableName,
-            )
+        results = db_session.scalars(
+            sql.select(Taxon)
             .distinct()
             .where(Taxon.searchableName.like(term_pattern))
             .order_by(Taxon.searchableName.asc())
@@ -86,7 +82,10 @@ class Taxon(OrmBase):
             .offset(offset)
         ).all()
 
-        results = [{'id': row[0], 'text': f"{row[1]} (NCBI:{row[0]})"} for row in results]
+        results = [
+            {'id': taxon.id, 'text': f"{taxon.name} ({', '.join(taxon.externalIdentifiers)})"}
+            for taxon in results
+        ]
 
         total_count = db_session.scalars(
             sql.select(sql.func.count(Taxon.ncbiId.distinct()))
@@ -122,6 +121,12 @@ class Taxon(OrmBase):
             searchable_name = re.sub(r'^\[(.*?)\]', r'\1', searchable_name)
 
         return searchable_name
+
+    def get_canonical_name(self, db_session):
+        if self.canonicalId is None:
+            return self.name
+        else:
+            return db_session.get_one(Taxon, self.canonicalId).name
 
     def update_from_ncbi_data(self, data_entry, data_dump):
         parent_id = data_entry['parent_id']

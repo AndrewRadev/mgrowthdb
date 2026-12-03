@@ -1,0 +1,22 @@
+{% for taxon in taxa: %}
+  <li>
+    <strong>{{ taxon.name }}</strong>
+
+    {% if taxon.isCanonical: %}
+      ({{ taxon.ncbiId|ncbi_url|external_link("NCBI:{}".format(taxon.ncbiId)) }})
+    {% else: %}
+      {% if taxon.straininfoStrainId: %}
+        {% set straininfo_params = (taxon.straininfoStrainId, taxon.straininfoDepositId) %}
+        ({{ straininfo_params|straininfo_url|external_link("StrainInfo:{}".format(taxon.straininfoStrainId)) }})
+      {% endif %}
+
+      {% set canonical_name = taxon.get_canonical_name(g.db_session) %}
+
+      <div>
+        <span style="vertical-align: baseline;" class="icon icon-inline icon-arrow-down-right"></span>
+        {{ canonical_name }}
+        {{ taxon.ncbiId|ncbi_url|external_link("NCBI:{}".format(taxon.ncbiId)) }}
+      </div>
+    {% endif %}
+  </li>
+{% endfor %}

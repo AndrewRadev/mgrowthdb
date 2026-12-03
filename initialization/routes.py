@@ -66,6 +66,11 @@ def init_routes(app):
         view_func=upload_pages.upload_mediadive_info_json,
         methods=["POST"],
     )
+    app.add_url_rule(
+        "/upload/taxon-preview/",
+        view_func=upload_pages.upload_taxon_preview_fragment,
+        methods=["POST"],
+    )
 
     app.add_url_rule(
         "/upload/edit_submission/<int:id>",
