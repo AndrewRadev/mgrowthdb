@@ -99,3 +99,7 @@ with print_with_time("Writing data"):
             'nodes': nodes,
         }
         json.dump(data_dump, f, indent=2)
+
+# Record time of this update:
+with open('var/external_data/last_ncbi_update.txt', 'w') as f:
+    f.write(datetime.now(UTC).isoformat())

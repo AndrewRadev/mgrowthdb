@@ -98,3 +98,7 @@ with get_session() as db_session:
                     db_session.add(straininfo_taxon)
 
                 db_session.commit()
+
+# Record time of this update:
+with open('var/external_data/last_straininfo_update.txt', 'w') as f:
+    f.write(datetime.now(UTC).isoformat())
