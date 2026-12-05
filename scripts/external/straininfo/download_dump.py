@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from datetime import datetime, UTC
 
 import sqlalchemy as sql
 import requests
@@ -72,3 +73,7 @@ with get_session() as db_session:
 
             with open(file_path, 'w') as f:
                 json.dump(species_json, f, indent=2)
+
+# Record time of this update:
+with open('var/external_data/last_straininfo_update.txt', 'w') as f:
+    f.write(datetime.now(UTC).isoformat())
