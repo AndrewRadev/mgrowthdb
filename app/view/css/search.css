@@ -13,17 +13,22 @@
       align-self: center;
       margin-left: auto;
       font-size: 12px;
+      white-space: nowrap;
       border-radius: var(--border-radius);
       background: var(--dark-blue);
       color: #ddd;
       padding: 0 6px;
     }
   }
+  /* Species or "no rank": */
+  .search-ncbi-result {
+    padding-left: 24px;
+  }
+  .search-ncbi-result[data-rank="genus"] {
+    padding-left: 0px;
+  }
   .search-ncbi-result[data-rank="species"] {
     padding-left: 12px;
-  }
-  .search-ncbi-result[data-rank="strain"] {
-    padding-left: 24px;
   }
 }
 
