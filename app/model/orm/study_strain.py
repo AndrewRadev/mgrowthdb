@@ -52,8 +52,6 @@ class StudyStrain(OrmBase):
             term_pattern = '%'
             first_word = ''
 
-        # Note: Consider canonical entries when we have straininfo strains
-
         # Search through the targets, but also their species and genera. Only
         # consider taxa that is present in studies:
         cte = (
