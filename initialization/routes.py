@@ -71,6 +71,11 @@ def init_routes(app):
         view_func=upload_pages.upload_taxon_preview_fragment,
         methods=["POST"],
     )
+    app.add_url_rule(
+        "/upload/custom-strain-preview/",
+        view_func=upload_pages.upload_custom_strain_preview_fragment,
+        methods=["POST"],
+    )
 
     app.add_url_rule(
         "/upload/edit_submission/<int:id>",

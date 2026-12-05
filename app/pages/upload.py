@@ -172,6 +172,16 @@ def upload_taxon_preview_fragment():
         taxa=taxa,
     )
 
+
+def upload_custom_strain_preview_fragment():
+    taxon_id = request.form['taxonId']
+    taxon = g.db_session.get_one(Taxon, taxon_id)
+
+    return render_template(
+        "pages/upload/step2/_custom_strain_preview.html",
+        taxon=taxon,
+    )
+
 def upload_step3_page(id):
     submission_form = _load_submission_form(id, step=3)
     upload_form     = _init_upload_form(UploadStep3Form, submission_form.submission)
