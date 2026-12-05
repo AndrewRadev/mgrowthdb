@@ -30,6 +30,7 @@ from app.model.orm import (
     Project,
     Study,
     StudyStrain,
+    Taxon,
     User,
     Workspace,
     WorkspaceEntry,
@@ -408,7 +409,12 @@ def search_json():
             values = value.split(',')
             study_strain_ids = g.db_session.scalars(
                 sql.select(StudyStrain.id)
-                .where(StudyStrain.ncbiId.in_(values)),
+                .join(Taxon)
+                .where(sql.or_(
+                    Taxon.ncbiId.in_(values),
+                    Taxon.speciesNcbiId.in_(values),
+                    Taxon.genusNcbiId.in_(values),
+                )),
             ).all()
             results.update(_contexts_by_subject('strain', study_strain_ids))
 

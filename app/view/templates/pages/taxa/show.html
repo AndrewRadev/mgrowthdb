@@ -1,0 +1,90 @@
+{% extends '_layout.html' %}
+
+{% block title %} taxon: {{ taxon.name }} ({{ ', '.join(taxon.externalIdentifiers) }}) {% endblock %}
+
+{% block content %}
+  <div class="taxon-page container">
+    <article>
+      {% if genus_taxon: %}
+        <div class="parent-taxon small">
+          <strong>Genus</strong>:
+          <a href="{{ url_for('taxon_show_page', id=genus_taxon.id) }}">
+            {{ genus_taxon.name }}
+          </a>
+        </div>
+      {% endif %}
+
+      {% if species_taxon: %}
+        <div class="parent-taxon small">
+          <strong>Species</strong>:
+          <a href="{{ url_for('taxon_show_page', id=species_taxon.id) }}">
+            {{ species_taxon.name }}
+          </a>
+        </div>
+      {% endif %}
+
+      <div class="flex-row">
+        <h2>{{ taxon.name }}</h2>
+
+        {% if taxon.rank: %}
+          <span class="rank">
+            {{ taxon.rank }}
+          </span>
+        {% endif %}
+      </div>
+
+      <p>External references:</p>
+
+      <ul>
+        <li>
+          <strong>NCBI</strong>:
+          {{ canonical_taxon.ncbiId|ncbi_url|external_link(canonical_taxon.name) }}
+          (ID: {{ canonical_taxon.ncbiId }})
+        </li>
+
+        {% if taxon.straininfoStrainId: %}
+          <li>
+            <strong>StrainInfo</strong>:
+            {% set straininfo_params = (taxon.straininfoStrainId, taxon.straininfoDepositId) %}
+            {{ straininfo_params|straininfo_url|external_link(straininfo_name) }}
+
+            {% if taxon.straininfoDepositId: %}
+              (Strain ID: {{ taxon.straininfoStrainId }}, Deposit ID: {{ taxon.straininfoDepositId }})
+            {% else: %}
+              (Strain ID: {{ taxon.straininfoStrainId }})
+            {% endif %}
+          </li>
+        {% endif %}
+      </ul>
+
+      <p>
+        {% if study_count > 0: %}
+          Present in <strong>{{ study_count }}</strong> studies:
+          <a href="{{ search_url }}">Search</a>.
+        {% else: %}
+          Not currently present in any studies.
+        {% endif %}
+      </p>
+
+      {% if other_taxa: %}
+        <p>Other names:</p>
+
+        <ul>
+          {% for other_taxon in other_taxa: %}
+            <li>
+              <a href="{{ url_for('taxon_show_page', id=other_taxon.id) }}">
+                {{ other_taxon.name }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if last_ncbi_update: %}
+        <p class="help">
+          NCBI data last updated on <strong>{{ last_ncbi_update }}</strong>
+        </p>
+      {% endif %}
+    </article>
+  </div>
+{% endblock %}

@@ -1,0 +1,10 @@
+.taxon-page {
+  .rank {
+    align-self: flex-end;
+    margin-left: auto;
+    border-radius: var(--border-radius);
+    background: var(--dark-blue);
+    color: white;
+    padding: 0 6px;
+  }
+}

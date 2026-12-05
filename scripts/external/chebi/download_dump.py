@@ -8,7 +8,7 @@ from datetime import datetime, UTC
 import requests
 from long_task_printer import print_with_time, LongTask
 
-from app.model.lib.util import download_file
+from app.model.lib.util import download_http_file
 
 base_dir = Path('var/external_data/chebi/')
 base_dir.mkdir(exist_ok=True)
@@ -26,7 +26,7 @@ target_chebi_ids = {
 with print_with_time("Downloading and processing MCO owl file"):
     mco_url = 'https://raw.githubusercontent.com/microbial-conditions-ontology/microbial-conditions-ontology/master/mco.owl'
     mco_owl_path = base_dir / 'mco.owl'
-    download_file(mco_url, mco_owl_path)
+    download_http_file(mco_url, mco_owl_path)
 
     owl_text      = mco_owl_path.read_text()
     chebi_pattern = re.compile(r'//purl.obolibrary.org/obo/CHEBI_(\d+)')
@@ -36,7 +36,7 @@ with print_with_time("Downloading and processing MCO owl file"):
 with print_with_time("Downloading and processing MetaboLights JSON file"):
     metabolights_url = 'http://ftp.ebi.ac.uk/pub/databases/metabolights/eb-eye/metabolites_complete.json'
     metabolights_json = base_dir / 'metabolights.json'
-    download_file(metabolights_url, metabolights_json)
+    download_http_file(metabolights_url, metabolights_json)
 
     with metabolights_json.open() as f:
         metabolights_pattern = re.compile(r'CHEBI:\s*(\d+)')

@@ -7,6 +7,7 @@ from sqlalchemy.orm import (
     mapped_column,
     relationship,
 )
+from sqlalchemy.ext.hybrid import hybrid_property
 
 from app.model.orm.orm_base import OrmBase
 
@@ -26,13 +27,40 @@ class Taxon(OrmBase):
     ncbiId: Mapped[int] = mapped_column(sql.Integer)
     name:   Mapped[str] = mapped_column(sql.String(512))
 
+    # Name cleaned up for searching and ordering:
+    searchableName: Mapped[str] = mapped_column(sql.String(512))
+
+    canonicalId: Mapped[int] = mapped_column(sql.Integer)
+    parentNcbiId:  Mapped[int] = mapped_column(sql.Integer)
+    speciesNcbiId: Mapped[int] = mapped_column(sql.Integer)
+    genusNcbiId:   Mapped[int] = mapped_column(sql.Integer)
+
+    rank:     Mapped[str] = mapped_column(sql.String(30))
+    division: Mapped[str] = mapped_column(sql.String(30))
+
+    straininfoStrainId:  Mapped[int] = mapped_column(sql.Integer)
+    straininfoDepositId: Mapped[int] = mapped_column(sql.Integer)
+
     studyStrains: Mapped[List['StudyStrain']] = relationship(
         back_populates="taxon"
     )
 
+    @hybrid_property
+    def isCanonical(self):
+        return self.canonicalId == None
+
     @property
     def short_name(self):
         return re.sub(r'^([A-Z])[A-Za-z]+ ', r'\1. ', self.name)
+
+    @property
+    def externalIdentifiers(self):
+        identifiers = [f"NCBI:{self.ncbiId}"]
+
+        if self.straininfoStrainId:
+            identifiers.append(f"SI:{self.straininfoStrainId}")
+
+        return identifiers
 
     @staticmethod
     def search_by_name(db_session, term, page=1, per_page=10):
@@ -45,30 +73,87 @@ class Taxon(OrmBase):
 
         term_pattern = '%'.join(term.split()) + '%'
 
-        clauses = [sql.func.lower(Taxon.name).like(term_pattern)]
-        if not term_pattern.startswith('['):
-            # Special case: match strain names with a starting bracket
-            clauses.append(sql.func.lower(Taxon.name).like('[' + term_pattern))
-
-        results = db_session.execute(
-            sql.select(
-                Taxon.ncbiId,
-                Taxon.name,
-            )
+        results = db_session.scalars(
+            sql.select(Taxon)
             .distinct()
-            .where(sql.or_(*clauses))
-            .order_by(sql.func.lower(Taxon.name).asc())
+            .where(Taxon.searchableName.like(term_pattern))
+            .order_by(Taxon.searchableName.asc())
             .limit(limit)
             .offset(offset)
         ).all()
 
-        results = [{'id': row[0], 'text': f"{row[1]} (NCBI:{row[0]})"} for row in results]
+        results = [
+            {'id': taxon.id, 'text': f"{taxon.name} ({', '.join(taxon.externalIdentifiers)})"}
+            for taxon in results
+        ]
 
         total_count = db_session.scalars(
             sql.select(sql.func.count(Taxon.ncbiId.distinct()))
-            .where(sql.func.lower(Taxon.name).like(term_pattern))
+            .where(Taxon.searchableName.like(term_pattern))
         ).one()
 
         has_more = (page * per_page < total_count)
 
         return results, has_more
+
+    @staticmethod
+    def move_ncbi_ids(db_session, old_id, new_id):
+        existing_taxon = db_session.scalars(
+            sql.select(Taxon)
+            .where(Taxon.ncbiId == new_id)
+            .limit(1)
+        ).one_or_none()
+
+        if existing_taxon:
+            db_session.execute(sql.delete(Taxon).where(Taxon.ncbiId == old_id))
+        else:
+            db_session.execute(
+                sql.update(Taxon)
+                .where(Taxon.ncbiId == old_id)
+                .values(ncbiId=new_id)
+            )
+
+    @staticmethod
+    def generate_searchable_name(name):
+        searchable_name = name.strip().lower()
+
+        if searchable_name.startswith('['):
+            searchable_name = re.sub(r'^\[(.*?)\]', r'\1', searchable_name)
+
+        return searchable_name
+
+    def get_canonical_name(self, db_session):
+        if self.canonicalId is None:
+            return self.name
+        else:
+            return db_session.get_one(Taxon, self.canonicalId).name
+
+    def update_from_ncbi_data(self, data_entry, data_dump):
+        parent_id = data_entry['parent_id']
+
+        if self.name != data_entry['name']:
+            self.name = data_entry['name']
+            self.searchableName = Taxon.generate_searchable_name(self.name)
+
+        self.rank         = data_entry['rank']
+        self.division     = data_entry['division']
+        self.parentNcbiId = parent_id
+
+        if self.rank == 'genus':
+            self.genusNcbiId = self.ncbiId
+        elif self.rank == 'species':
+            self.speciesNcbiId = self.ncbiId
+
+        while parent_id is not None:
+            if parent_entry := data_dump.get(parent_id):
+                if parent_entry['rank'] == 'genus':
+                    self.genusNcbiId = parent_id
+                elif parent_entry['rank'] == 'species':
+                    self.speciesNcbiId = parent_id
+
+                if self.genusNcbiId is None or self.speciesNcbiId is None:
+                    parent_id = parent_entry['parent_id']
+                else:
+                    break
+            else:
+                break

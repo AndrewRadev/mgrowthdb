@@ -57,7 +57,7 @@ function wrapSubstrings(text, words, prefix, suffix) {
   return result;
 }
 
-function select2Highlighter(state, textClasses='') {
+function select2Highlighter(state) {
   $searchField = $('.select2-container--open .select2-search__field');
 
   let query = ($searchField.val() || '').trim();
@@ -68,7 +68,7 @@ function select2Highlighter(state, textClasses='') {
     '</span>',
   );
 
-  return $(`<div class="${textClasses}">${text}</div>`);
+  return $(`<div><div>${text}</div></div>`);
 }
 
 function select2WithDescription(state) {

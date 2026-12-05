@@ -242,19 +242,19 @@ class TestSubmissionProcess(DatabaseTest):
             'custom_strains': [{
                 'name': 'Custom strain',
                 'description': 'test',
-                'species': t_ri.ncbiId,
+                'species': t_ri.id,
             }],
 
             'communities': [{
                 'name': 'Full',
                 'strainIdentifiers': [
-                    f"existing|{t_ri.ncbiId}",
-                    f"existing|{t_bh.ncbiId}",
+                    f"existing|{t_ri.id}",
+                    f"existing|{t_bh.id}",
                     'custom|Custom strain',
                 ],
             }, {
                 'name': 'RI',
-                'strainIdentifiers': [f"existing|{t_ri.ncbiId}"]
+                'strainIdentifiers': [f"existing|{t_ri.id}"]
             }, {
                 'name': 'Blank',
                 'strainIdentifiers': [],
@@ -301,7 +301,7 @@ class TestSubmissionProcess(DatabaseTest):
                 {'name': 'MUCIN', 'mediumName': 'WC'}
             ],
             'communities': [
-                {'name': 'RI', 'strainIdentifiers': [f"existing|{t_ri.ncbiId}"]},
+                {'name': 'RI', 'strainIdentifiers': [f"existing|{t_ri.id}"]},
             ],
 
             'experiments': [{
@@ -383,7 +383,7 @@ class TestSubmissionProcess(DatabaseTest):
         submission_form.update_study_design({
             'timeUnits': 'h',
             'compartments': [{'name': 'WC', 'mediumName': 'WC'}],
-            'communities': [{'name': 'RI', 'strainIdentifiers': [f"existing|{t_ri.ncbiId}"]}],
+            'communities': [{'name': 'RI', 'strainIdentifiers': [f"existing|{t_ri.id}"]}],
 
             'experiments': [{
                 'name': 'RI_1',

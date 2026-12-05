@@ -328,6 +328,7 @@ def init_admin(app):
 
     class TaxonView(AppView):
         column_searchable_list = ['name']
+        column_filters = ['rank', 'division', 'ncbiId']
 
     class DemoProjectView(AppView):
         form_excluded_columns = [
