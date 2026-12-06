@@ -26,7 +26,7 @@ from app.model.lib.util import read_timestamp_date
 from app.pages.help import HELP_TOPICS
 
 
-def static_home_page():
+def landing_home_page():
     HELP_TOPICS.process_once(debug=current_app.config["DEBUG"])
     help_topic_words = HELP_TOPICS.word_count
 
@@ -75,11 +75,11 @@ def static_home_page():
     )
 
 
-def static_about_page():
+def landing_about_page():
     return render_template("pages/static/about.html")
 
 
-def static_demo_projects_page():
+def landing_demo_projects_page():
     demo_projects = g.db_session.scalars(
         sql.select(DemoProject)
         .order_by(DemoProject.position.asc())
