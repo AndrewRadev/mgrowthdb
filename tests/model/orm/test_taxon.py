@@ -171,7 +171,7 @@ class TestTaxon(DatabaseTest):
     def test_generate_searchable_name(self):
         self.assertEqual(Taxon.generate_searchable_name('Roseburia intestinalis L1-82'), 'roseburia intestinalis l1-82')
         self.assertEqual(Taxon.generate_searchable_name('[Clostridioides] difficile'), 'clostridioides difficile')
-
+        self.assertEqual(Taxon.generate_searchable_name("'Acacia arabica' phytoplasma"), 'acacia arabica phytoplasma')
 
 if __name__ == '__main__':
     unittest.main()

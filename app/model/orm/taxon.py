@@ -119,6 +119,8 @@ class Taxon(OrmBase):
 
         if searchable_name.startswith('['):
             searchable_name = re.sub(r'^\[(.*?)\]', r'\1', searchable_name)
+        if searchable_name.startswith("'"):
+            searchable_name = re.sub(r"^'(.*?)'", r'\1', searchable_name)
 
         return searchable_name
 
