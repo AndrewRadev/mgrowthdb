@@ -335,7 +335,7 @@ def init_admin(app):
             'isCanonical': [(True, '✅'), (False, '❌')]
         }
 
-        list_columns = [
+        column_list = [
             'ncbiId', 'name', 'rank', 'division',
             'isCanonical', 'straininfoStrainId', 'straininfoDepositId',
             'parentNcbiId', 'speciesNcbiId', 'genusNcbiId'
