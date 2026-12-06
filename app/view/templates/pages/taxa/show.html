@@ -37,6 +37,11 @@
 
       <ul>
         <li>
+          <img
+              style="display: inline-block; vertical-align: center;"
+              height="28"
+              src="{{ url_for('static', filename='images/external-logos/ncbi-symbol.svg') }}"
+              title="NCBI double helix logo" />
           <strong>NCBI</strong>:
           {{ canonical_taxon.ncbiId|ncbi_url|external_link(canonical_taxon.name) }}
           (ID: {{ canonical_taxon.ncbiId }})
@@ -44,6 +49,11 @@
 
         {% if taxon.straininfoStrainId: %}
           <li>
+            <img
+                style="display: inline-block; vertical-align: center;"
+                height="24"
+                src="{{ url_for('static', filename='images/external-logos/straininfo.png') }}"
+                title="StrainInfo logo" />
             <strong>StrainInfo</strong>:
             {% set straininfo_params = (taxon.straininfoStrainId, taxon.straininfoDepositId) %}
             {{ straininfo_params|straininfo_url|external_link(straininfo_name) }}
@@ -67,7 +77,7 @@
       </p>
 
       {% if other_taxa: %}
-        <p>Other names:</p>
+        <p>Other StrainInfo designations for this strain:</p>
 
         <ul>
           {% for other_taxon in other_taxa: %}

@@ -16,6 +16,7 @@ from app.model.orm import (
     DemoProject,
     Experiment,
     MeasurementContext,
+    MediumIngredient,
     Metabolite,
     Study,
     StudyMetabolite,
@@ -42,8 +43,10 @@ def landing_home_page():
         .where(Study.isPublished)
     ).one()
 
-    taxa_count       = g.db_session.scalars(sql.select(sql.func.count(Taxon.id))).one()
-    metabolite_count = g.db_session.scalars(sql.select(sql.func.count(Metabolite.id))).one()
+    ncbi_taxa_count         = g.db_session.scalars(sql.select(sql.func.count(sql.func.distinct(Taxon.ncbiId)))).one()
+    straininfo_taxa_count   = g.db_session.scalars(sql.select(sql.func.count(sql.func.distinct(Taxon.straininfoDepositId)))).one()
+    metabolite_count        = g.db_session.scalars(sql.select(sql.func.count(Metabolite.id))).one()
+    medium_ingredient_count = g.db_session.scalars(sql.select(sql.func.count(MediumIngredient.id))).one()
 
     study_strain_count = g.db_session.scalars(
         sql.select(sql.func.count(sql.distinct(StudyStrain.name)))
@@ -58,19 +61,25 @@ def landing_home_page():
         .where(Study.isPublished)
     ).one()
 
-    last_ncbi_update = read_timestamp_date('var/external_data/last_ncbi_update.txt')
-    last_chebi_update = read_timestamp_date('var/external_data/last_chebi_update.txt')
+    last_ncbi_update       = read_timestamp_date('var/external_data/last_ncbi_update.txt')
+    last_straininfo_update = read_timestamp_date('var/external_data/last_straininfo_update.txt')
+    last_chebi_update      = read_timestamp_date('var/external_data/last_chebi_update.txt')
+    last_mediadive_update  = read_timestamp_date('var/external_data/last_mediadive_update.txt')
 
     return render_template(
         "pages/static/home.html",
         experiment_count=experiment_count,
         measurement_context_count=measurement_context_count,
         metabolite_count=metabolite_count,
+        medium_ingredient_count=medium_ingredient_count,
         study_metabolite_count=study_metabolite_count,
-        taxa_count=taxa_count,
+        ncbi_taxa_count=ncbi_taxa_count,
+        straininfo_taxa_count=straininfo_taxa_count,
         study_strain_count=study_strain_count,
         last_ncbi_update=last_ncbi_update,
+        last_straininfo_update=last_straininfo_update,
         last_chebi_update=last_chebi_update,
+        last_mediadive_update=last_mediadive_update,
         help_topic_words=help_topic_words,
     )
 
