@@ -329,6 +329,17 @@ def init_admin(app):
     class TaxonView(AppView):
         column_searchable_list = ['name']
         column_filters = ['rank', 'division', 'ncbiId']
+        column_exclude_list = ['searchableName', 'canonicalId']
+        column_default_sort = ('searchableName', False)
+        column_choices = {
+            'isCanonical': [(True, '✅'), (False, '❌')]
+        }
+
+        list_columns = [
+            'ncbiId', 'name', 'rank', 'division',
+            'isCanonical', 'straininfoStrainId', 'straininfoDepositId',
+            'parentNcbiId', 'speciesNcbiId', 'genusNcbiId'
+        ]
 
     class DemoProjectView(AppView):
         form_excluded_columns = [
