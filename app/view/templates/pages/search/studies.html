@@ -1,9 +1,9 @@
 {% from 'utils/_form_errors.html' import render_form_errors %}
-{% from 'pages/search/_results_list.html' import render_results_list %}
+{% from 'pages/search/_study_list.html' import render_study_list %}
 
 {% extends '_layout.html' %}
 
-{% block title %}: Search{% endblock %}
+{% block title %}: Study search{% endblock %}
 
 {% block content %}
   <div class="container search-page">
@@ -16,7 +16,31 @@
       Explore microbial growth studies
     </h1>
 
+    <ul class="tabs">
+      <li class="current">
+        <a href="{{ url_for('search_index_page') }}">
+          Study search
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('advanced_search_index_page') }}">
+          Advanced study search
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('experiment_search_page') }}">
+          Data search (beta)
+        </a>
+      </li>
+    </ul>
+
     <article>
+      <p>
+        The basic study search will find studies with the given fields as you
+        type. You can also scroll down and explore the available studies
+        without filtering.
+      </p>
+
       <form
           action="{{ url_for('search_index_page') }}"
           class="simple-form margin-top-10 js-search-form">
@@ -130,14 +154,10 @@
         </fieldset>
       </form>
 
-      <a class="float-right" href="{{ url_for('advanced_search_index_page') }}">
-        Advanced search
-      </a>
-
       <div class="clear"></div>
 
       <ol class="results-list js-results-list">
-        {{ render_results_list(studies, search, offset) }}
+        {{ render_study_list(studies, search, offset) }}
       </ol>
     </article>
   </div>

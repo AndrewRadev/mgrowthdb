@@ -44,9 +44,9 @@ def search_index_page():
     )
 
     if is_ajax(request):
-        html = render_template("pages/search/_index_update.html", **render_params)
+        html = render_template("pages/search/_studies_update.html", **render_params)
     else:
-        html = render_template("pages/search/index.html", **render_params)
+        html = render_template("pages/search/studies.html", **render_params)
 
     response = make_response(html)
     response.set_cookie('items-per-page', str(search.per_page))
@@ -99,3 +99,7 @@ def advanced_search_index_page():
         template_clause=template_clause,
         results=results,
     )
+
+
+def experiment_search_page():
+    return render_template("pages/search/experiments.html")
