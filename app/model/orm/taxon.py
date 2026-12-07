@@ -98,6 +98,10 @@ class Taxon(OrmBase):
 
     @staticmethod
     def move_ncbi_ids(db_session, old_id, new_id):
+        """
+        Move a certain NCBI ID to a new one, based on the "merged.dmp" file of
+        an NCBI data dump.
+        """
         existing_taxon = db_session.scalars(
             sql.select(Taxon)
             .where(Taxon.ncbiId == new_id)
@@ -131,6 +135,12 @@ class Taxon(OrmBase):
             return db_session.get_one(Taxon, self.canonicalId).name
 
     def update_from_ncbi_data(self, data_entry, data_dump):
+        """
+        Update a Taxon record based on a full NCBI data dump organized into a
+        JSON file. The individual `data_entry` is used to extract the basic
+        data, and the parent records are looked up in the `data_dump`
+        dictionary.
+        """
         parent_id = data_entry['parent_id']
 
         if self.name != data_entry['name']:
@@ -146,6 +156,9 @@ class Taxon(OrmBase):
         elif self.rank == 'species':
             self.speciesNcbiId = self.ncbiId
 
+        # We loop through parent records, since the parent of a strain might
+        # not be a species, there might be groups etc between the hierarchical
+        # levels we are looking for.
         while parent_id is not None:
             if parent_entry := data_dump.get(parent_id):
                 if parent_entry['rank'] == 'genus':
@@ -154,8 +167,11 @@ class Taxon(OrmBase):
                     self.speciesNcbiId = parent_id
 
                 if self.genusNcbiId is None or self.speciesNcbiId is None:
+                    # The parent entry was not of a genus or rank, so we take
+                    # the grandparent and keep trying:
                     parent_id = parent_entry['parent_id']
                 else:
                     break
             else:
+                # Parent entry for the id was not found, we won't set anything
                 break
