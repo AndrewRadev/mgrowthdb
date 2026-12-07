@@ -10,8 +10,8 @@ import app.pages.modeling as modeling_pages
 import app.pages.perturbations as perturbation_pages
 import app.pages.projects as project_pages
 import app.pages.search as search_pages
-import app.pages.static as static_pages
-import app.pages.strains as strain_pages
+import app.pages.landing as landing_pages
+import app.pages.taxa as taxon_pages
 import app.pages.studies as study_pages
 import app.pages.submissions as submission_pages
 import app.pages.upload as upload_pages
@@ -34,9 +34,9 @@ def init_routes(app):
     #
     # Web routes
     #
-    app.add_url_rule("/",               view_func=static_pages.static_home_page)
-    app.add_url_rule("/about/",         view_func=static_pages.static_about_page)
-    app.add_url_rule("/demo-projects/", view_func=static_pages.static_demo_projects_page)
+    app.add_url_rule("/",               view_func=landing_pages.landing_home_page)
+    app.add_url_rule("/about/",         view_func=landing_pages.landing_about_page)
+    app.add_url_rule("/demo-projects/", view_func=landing_pages.landing_demo_projects_page)
 
     app.add_url_rule("/help/",               view_func=help_pages.help_index_page)
     app.add_url_rule("/help/<string:name>/", view_func=help_pages.help_show_page)
@@ -64,6 +64,16 @@ def init_routes(app):
     app.add_url_rule(
         "/upload/fetch-mediadive-info/",
         view_func=upload_pages.upload_mediadive_info_json,
+        methods=["POST"],
+    )
+    app.add_url_rule(
+        "/upload/taxon-preview/",
+        view_func=upload_pages.upload_taxon_preview_fragment,
+        methods=["POST"],
+    )
+    app.add_url_rule(
+        "/upload/custom-strain-preview/",
+        view_func=upload_pages.upload_custom_strain_preview_fragment,
         methods=["POST"],
     )
 
@@ -149,7 +159,8 @@ def init_routes(app):
     app.add_url_rule("/experiment/<string:publicId>/", view_func=experiment_pages.experiment_show_page)
     app.add_url_rule("/project/<string:publicId>",     view_func=project_pages.project_show_page)
 
-    app.add_url_rule("/strains/completion/",            view_func=strain_pages.taxa_completion_json)
+    app.add_url_rule("/taxa/<int:id>",                  view_func=taxon_pages.taxon_show_page)
+    app.add_url_rule("/taxa/completion/",               view_func=taxon_pages.taxon_completion_json)
     app.add_url_rule("/metabolites/<string:chebiId>/",  view_func=metabolite_pages.metabolite_show_page)
     app.add_url_rule("/metabolites/completion/",        view_func=metabolite_pages.metabolites_completion_json)
     app.add_url_rule("/medium-ingredients/completion/", view_func=medium_pages.medium_ingredient_completion_json)

@@ -320,7 +320,6 @@ class TestApiPages(PageTest):
             data=json.dumps(payload),
         )
         response_json = self._get_json(response)
-        print(response_json)
         self.assertEqual(response.status, '200 OK')
         self.db_session.commit()
 
@@ -431,14 +430,20 @@ class TestApiPages(PageTest):
     def test_search(self):
         s1 = self.create_study(publishedAt=datetime.now(UTC))
         s2 = self.create_study(publishedAt=datetime.now(UTC))
+        s3 = self.create_study(publishedAt=datetime.now(UTC))
+        s4 = self.create_study(publishedAt=datetime.now(UTC))
 
         b1 = self.create_bioreplicate(experimentId=self.create_experiment(studyId=s1.publicId).publicId)
         b2 = self.create_bioreplicate(experimentId=self.create_experiment(studyId=s1.publicId).publicId)
         b3 = self.create_bioreplicate(experimentId=self.create_experiment(studyId=s2.publicId).publicId)
         b4 = self.create_bioreplicate(experimentId=self.create_experiment(studyId=s2.publicId).publicId)
+        b5 = self.create_bioreplicate(experimentId=self.create_experiment(studyId=s3.publicId).publicId)
+        b6 = self.create_bioreplicate(experimentId=self.create_experiment(studyId=s4.publicId).publicId)
 
-        roseburia = self.create_study_strain(name='Roseburia')
-        blautia   = self.create_study_strain(name='Blautia')
+        roseburia      = self.create_study_strain(taxon=dict(name='Roseburia', ncbiId=1))
+        blautia        = self.create_study_strain(taxon=dict(name='Blautia', ncbiId=2))
+        roseburia_i    = self.create_study_strain(taxon=dict(name='Roseburia intestinalis', ncbiId=3, speciesNcbiId=1))
+        roseburia_i_l1 = self.create_study_strain(taxon=dict(name='Roseburia intestinalis L1-82', ncbiId=4, speciesNcbiId=3, genusNcbiId=1))
 
         glucose   = self.create_metabolite(name="glucose")
         trehalose = self.create_metabolite(name="trehalose")
@@ -473,6 +478,18 @@ class TestApiPages(PageTest):
             subjectId=trehalose.id,
             subjectType='metabolite',
         )
+        mc6 = self.create_measurement_context(
+            studyId=s3.publicId,
+            bioreplicateId=b5.id,
+            subjectId=roseburia_i.id,
+            subjectType='strain',
+        )
+        mc7 = self.create_measurement_context(
+            studyId=s4.publicId,
+            bioreplicateId=b6.id,
+            subjectId=roseburia_i_l1.id,
+            subjectType='strain',
+        )
 
         self.db_session.commit()
 
@@ -481,10 +498,10 @@ class TestApiPages(PageTest):
         self.assertEqual(response.status, '200 OK')
         response_json = self._get_json(response)
 
-        self.assertEqual(sorted(response_json['studies']), sorted([s1.publicId, s2.publicId]))
-        self.assertEqual(sorted(response_json['experiments']), sorted([b1.experimentId, b3.experimentId]))
+        self.assertEqual(sorted(response_json['studies']), sorted([s1.publicId, s2.publicId, s3.publicId, s4.publicId]))
+        self.assertEqual(sorted(response_json['experiments']), sorted([b1.experimentId, b3.experimentId, b5.experimentId, b6.experimentId]))
         mc_ids = sorted([mc['id'] for mc in response_json['measurementContexts']])
-        self.assertEqual(mc_ids, sorted([mc1.id, mc3.id]))
+        self.assertEqual(mc_ids, sorted([mc1.id, mc3.id, mc6.id, mc7.id]))
 
         response = self.client.get(f"/api/v1/search.json?strainNcbiIds={blautia.ncbiId}")
         self.assertEqual(response.status, '200 OK')
@@ -522,7 +539,7 @@ class TestApiPages(PageTest):
         self.assertEqual(mc_ids, sorted([mc2.id, mc5.id]))
 
         # Searching by multiple strains and metabolites returns all matches:
-        strain_query = f"{blautia.ncbiId},{roseburia.ncbiId}"
+        strain_query = f"{blautia.ncbiId},{roseburia_i.ncbiId}"
         metabolite_query = ','.join([
             glucose.chebiId.removeprefix("CHEBI:"),
             trehalose.chebiId.removeprefix("CHEBI:"),
@@ -533,18 +550,18 @@ class TestApiPages(PageTest):
         response_json = self._get_json(response)
 
         self.assertEqual(response.status, '200 OK')
-        self.assertEqual(sorted(response_json['studies']), sorted([s1.publicId, s2.publicId]))
+        self.assertEqual(sorted(response_json['studies']), sorted([s1.publicId, s2.publicId, s3.publicId, s4.publicId]))
         self.assertEqual(
             sorted(response_json['experiments']),
             sorted([
-                b1.experimentId,
                 b2.experimentId,
-                b3.experimentId,
                 b4.experimentId,
+                b5.experimentId,
+                b6.experimentId,
             ]),
         )
         mc_ids = sorted([mc['id'] for mc in response_json['measurementContexts']])
-        self.assertEqual(mc_ids, sorted([mc1.id, mc2.id, mc3.id, mc4.id, mc5.id]))
+        self.assertEqual(mc_ids, sorted([mc2.id, mc4.id, mc5.id, mc6.id, mc7.id]))
 
         # No results:
         response = self.client.get('/api/v1/search.json?strainNcbiIds=nonexistent')

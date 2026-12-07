@@ -638,9 +638,12 @@ CREATE TABLE StudyStrains (
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
   assemblyGenBankId varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   userUniqueID varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  taxonId int DEFAULT NULL,
   PRIMARY KEY (id),
   KEY fk_1 (studyId),
-  CONSTRAINT Strains_fk_1 FOREIGN KEY (studyId) REFERENCES Studies (publicId) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY StudyStrains_taxonId (taxonId),
+  CONSTRAINT Strains_fk_1 FOREIGN KEY (studyId) REFERENCES Studies (publicId) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT StudyStrains_taxonId FOREIGN KEY (taxonId) REFERENCES Taxa (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -742,9 +745,20 @@ CREATE TABLE Taxa (
   `name` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   id int NOT NULL AUTO_INCREMENT,
   updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `rank` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  division varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  parentNcbiId int DEFAULT NULL,
+  speciesNcbiId int DEFAULT NULL,
+  genusNcbiId int DEFAULT NULL,
+  canonicalId int DEFAULT NULL,
+  straininfoStrainId int DEFAULT NULL,
+  straininfoDepositId int DEFAULT NULL,
+  searchableName varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY Taxa_ncbiId (ncbiId),
-  UNIQUE KEY Taxa_name (`name`)
+  KEY Taxa_name (`name`),
+  KEY Taxa_ncbiIds (ncbiId,speciesNcbiId,genusNcbiId),
+  KEY Taxa_searchableName (searchableName),
+  KEY Taxa_straininfoDepositId (straininfoDepositId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -940,8 +954,15 @@ INSERT INTO MigrationVersions VALUES
 (112,'2026_10_04_101309_create_demo_projects','2026-10-05 12:34:58'),
 (113,'2026_10_06_112526_add_logo_to_demo_projects','2026-10-06 09:12:33'),
 (114,'2026_10_27_140728_increase_measurement_value_size','2026-10-27 13:10:54'),
-(119,'2026_11_17_110736_create_media_tables','2026-11-17 16:38:25'),
-(122,'2026_11_19_155825_create_medium_ingredients','2026-11-19 15:02:10'),
-(124,'2026_11_24_110012_add_medium_id_to_compartments','2026-11-24 10:02:42'),
-(126,'2026_11_24_114650_remove_mandatory_medium_name_from_compartments','2026-11-24 10:47:57');
+(115,'2026_11_17_110736_create_media_tables','2026-11-25 13:51:33'),
+(116,'2026_11_19_155825_create_medium_ingredients','2026-11-25 13:51:34'),
+(117,'2026_11_24_110012_add_medium_id_to_compartments','2026-11-25 13:51:34'),
+(118,'2026_11_24_114650_remove_mandatory_medium_name_from_compartments','2026-11-25 13:51:34'),
+(119,'2026_11_26_162005_add_taxonomy_fields_to_taxa','2026-12-05 14:52:47'),
+(120,'2026_11_27_114809_remove_unique_constraints_from_taxa','2026-12-05 14:52:53'),
+(121,'2026_11_28_174630_add_indexes_to_taxon_species_id_and_genus_id','2026-12-05 14:52:55'),
+(122,'2026_12_01_142244_add_straininfo_fields_to_taxa','2026-12-05 14:52:55'),
+(123,'2026_12_02_113540_add_searchable_name_to_taxa','2026-12-05 14:53:10'),
+(124,'2026_12_02_123036_add_taxon_id_to_study_strains','2026-12-05 14:53:10'),
+(126,'2026_12_06_170749_add_straininfo_deposit_index_to_taxa','2026-12-06 16:45:40');
 

@@ -5,13 +5,25 @@ Page('.search-page', function($page) {
     width: '100%',
     theme: 'custom',
     ajax: {
-      url: '/strains/completion/?with-studies=1',
+      url: '/taxa/completion/?with-studies=1',
       dataType: 'json',
       delay: 150,
       cache: true,
       transport: select2TransportWithLoader($strainSelect),
     },
-    templateResult: select2Highlighter,
+    templateResult: function(state) {
+      let $item = select2Highlighter(state);
+      $item.addClass('search-ncbi-result');
+
+      let extra = state.extra || {};
+
+      if (extra.rank) {
+        $item.attr('data-rank', extra.rank);
+        $item.append(`<span class="rank">${extra.rank}</span>`)
+      }
+
+      return $item;
+    }
   });
 
   // Initialize selection of metabolites
@@ -29,6 +41,11 @@ Page('.search-page', function($page) {
         cache: true,
       },
       templateResult: select2Highlighter,
+      templateResult: function(state) {
+        let $item = select2Highlighter(state);
+        $item.addClass('search-metabolite-result');
+        return $item;
+      }
     });
 
     $select.trigger('change');
