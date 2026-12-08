@@ -19,6 +19,7 @@ from app.model.orm import (
     StudyUser,
 )
 from app.model.lib.study_search import StudySearch
+from app.model.lib.experiment_search import ExperimentSearch
 from app.model.lib.util import is_ajax
 
 
@@ -102,4 +103,29 @@ def advanced_search_index_page():
 
 
 def experiment_search_page():
-    return render_template("pages/search/experiments.html")
+    search = ExperimentSearch(
+        g.db_session,
+        user=g.current_user,
+        sort_order=request.args.get('sort', g.search_sort_order),
+        per_page=int(request.args.get('perPage', g.search_items_per_page)),
+        offset=int(request.args.get('offset', '0')),
+    )
+
+    experiments = search.fetch_results()
+
+    render_params = dict(
+        search=search,
+        experiments=experiments,
+        offset=0,
+    )
+
+    if is_ajax(request):
+        html = render_template("pages/search/_experiments_update.html", **render_params)
+    else:
+        html = render_template("pages/search/experiments.html", **render_params)
+
+    response = make_response(html)
+    response.set_cookie('items-per-page', str(search.per_page))
+    response.set_cookie('sort-order', str(search.sort_order))
+
+    return response

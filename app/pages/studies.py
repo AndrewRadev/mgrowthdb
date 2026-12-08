@@ -24,7 +24,7 @@ from app.model.orm import (
 from app.view.forms.experiment_export_form import ExperimentExportForm
 from app.view.forms.comparative_chart_form import ComparativeChartForm
 import app.model.lib.util as util
-from app.model.lib.experiment_search import ExperimentSearch
+from app.model.lib.study_experiment_search import StudyExperimentSearch
 
 
 def study_show_page(publicId):
@@ -65,7 +65,7 @@ def study_experiments_fragment(publicId):
         .where(Experiment.studyId == study.publicId)
     ).one()
 
-    search = ExperimentSearch(
+    search = StudyExperimentSearch(
         g.db_session,
         study=study,
         query=request.args.get('q'),
@@ -135,7 +135,7 @@ def study_export_page(publicId):
 def study_export_experiments_fragment(publicId):
     study = _fetch_study_for_visitor(publicId)
 
-    search = ExperimentSearch(
+    search = StudyExperimentSearch(
         g.db_session,
         study=study,
         query=request.args.get('q'),

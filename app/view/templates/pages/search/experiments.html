@@ -1,4 +1,5 @@
 {% from 'utils/_form_errors.html' import render_form_errors %}
+{% from 'pages/search/_experiment_list.html' import render_experiment_list %}
 
 {% extends '_layout.html' %}
 
@@ -42,9 +43,9 @@
       <p>
         <form
             action="{{ url_for('experiment_search_page') }}"
-            class="simple-form js-experiment-search-form">
+            class="simple-form js-search-form">
           <p>
-            TODO
+            TODO form fields
           </p>
 
           <div class="form-row">
@@ -57,14 +58,10 @@
           </div>
         </form>
 
-        {% if results: %}
-          <ol class="results-list">
-            {# TODO #}
+        {% if experiments: %}
+          <ol class="results-list js-results-list">
+            {{ render_experiment_list(experiments, search, offset) }}
           </ol>
-        {% elif search_submitted: %}
-          <p>
-            <div class="error-message">Couldn't find a study with these parameters.</div>
-          </p>
         {% endif %}
       </p>
     </article>

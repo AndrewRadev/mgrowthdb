@@ -1,0 +1,49 @@
+{% from 'pages/search/_strains_and_metabolites.html' import render_strains_and_metabolites %}
+
+{% macro render_experiment_list(experiments, search, offset) %}
+  {% if experiments|length == 0: %}
+    <p class="help">
+      Couldn't find a experiment with these parameters.
+    </p>
+  {% endif %}
+
+  {% for experiment in experiments: %}
+    <li class="js-search-result">
+      <div class="search-experiment">
+        <h3 class="flex-row flex-gap-10">
+          <a href="{{ url_for('experiment_show_page', publicId=experiment.publicId) }}">
+            {{ experiment.nameWithId|highlight(search.query_words) }}
+          </a>
+
+          <div class="flex-row flex-right flex-gap-10 flex-start">
+            {% if not experiment.study.isPublished: %}
+              <span
+                  class="icon icon-invisible flex-end"
+                  data-tooltip="This experiment's study is not published yet. You're seeing it because you uploaded it, you have permission to manage it, or you're an admin.">
+              </span>
+            {% endif %}
+
+            {% if experiment.study.manageable_by_user(g.current_user): %}
+              <span
+                  class="icon icon-tool flex-end"
+                  data-tooltip="You are able to manage this experiment, either because you uploaded its study or because you've given someone the right to edit it.">
+              </span>
+            {% endif %}
+          </div>
+        </h3>
+
+        {% if experiment.description: %}
+          {{ experiment.description }}
+        {% endif %}
+
+        TODO show data
+      </div>
+    </li>
+  {% endfor %}
+
+  {% if search.has_more: %}
+    <a href="#" class="white-button load-more js-load-more">
+      Load more
+    </a>
+  {% endif %}
+{% endmacro %}

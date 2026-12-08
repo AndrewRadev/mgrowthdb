@@ -2,11 +2,11 @@ import tests.init  # noqa: F401
 
 import unittest
 
-from app.model.lib.experiment_search import ExperimentSearch
+from app.model.lib.study_experiment_search import StudyExperimentSearch
 from tests.database_test import DatabaseTest
 
 
-class TestExperimentSearch(DatabaseTest):
+class TestStudyExperimentSearch(DatabaseTest):
     def test_text_query(self):
         s1 = self.create_study()
         e1 = self.create_experiment(studyId=s1.publicId, name="Foo")
@@ -17,16 +17,16 @@ class TestExperimentSearch(DatabaseTest):
         s2 = self.create_study()
         e5 = self.create_experiment(studyId=s2.publicId, name="Foo")
 
-        search = ExperimentSearch(self.db_session, study=s1, query="foo")
+        search = StudyExperimentSearch(self.db_session, study=s1, query="foo")
         self._assertEqualPublicIds(search.fetch_results(), [e1, e3])
 
-        search = ExperimentSearch(self.db_session, study=s2, query="foo")
+        search = StudyExperimentSearch(self.db_session, study=s2, query="foo")
         self._assertEqualPublicIds(search.fetch_results(), [e5])
 
-        search = ExperimentSearch(self.db_session, study=s1, query="BAR")
+        search = StudyExperimentSearch(self.db_session, study=s1, query="BAR")
         self._assertEqualPublicIds(search.fetch_results(), [e2, e3, e4])
 
-        search = ExperimentSearch(self.db_session, study=s1, query="foobar")
+        search = StudyExperimentSearch(self.db_session, study=s1, query="foobar")
         self._assertEqualPublicIds(search.fetch_results(), [e3])
 
     def test_public_id_query(self):
@@ -36,16 +36,16 @@ class TestExperimentSearch(DatabaseTest):
         e2  = self.create_experiment(publicId="EMGDB000000002", studyId=s.publicId)
         e30 = self.create_experiment(publicId="EMGDB000000030", studyId=s.publicId)
 
-        search = ExperimentSearch(self.db_session, study=s, query="EMGDB000000001")
+        search = StudyExperimentSearch(self.db_session, study=s, query="EMGDB000000001")
         self._assertEqualPublicIds(search.fetch_results(), [e1])
 
-        search = ExperimentSearch(self.db_session, study=s, query="emgdb2")
+        search = StudyExperimentSearch(self.db_session, study=s, query="emgdb2")
         self._assertEqualPublicIds(search.fetch_results(), [e2])
 
-        search = ExperimentSearch(self.db_session, study=s, query="EMGDB30")
+        search = StudyExperimentSearch(self.db_session, study=s, query="EMGDB30")
         self._assertEqualPublicIds(search.fetch_results(), [e30])
 
-        search = ExperimentSearch(self.db_session, study=s, query="emgdb000000000000000001")
+        search = StudyExperimentSearch(self.db_session, study=s, query="emgdb000000000000000001")
         self._assertEqualPublicIds(search.fetch_results(), [e1])
 
     def test_strains_through_community(self):
@@ -68,10 +68,10 @@ class TestExperimentSearch(DatabaseTest):
         e2 = self.create_experiment(studyId=s.publicId, communityId=c2.id)
         e3 = self.create_experiment(studyId=s.publicId, communityId=c12.id)
 
-        search = ExperimentSearch(self.db_session, study=s, strain_ids=[strain1.id])
+        search = StudyExperimentSearch(self.db_session, study=s, strain_ids=[strain1.id])
         self._assertEqualPublicIds(search.fetch_results(), [e1, e3])
 
-        search = ExperimentSearch(self.db_session, study=s, strain_ids=[strain2.id])
+        search = StudyExperimentSearch(self.db_session, study=s, strain_ids=[strain2.id])
         self._assertEqualPublicIds(search.fetch_results(), [e2, e3])
 
     def test_strains_or_metabolites(self):
@@ -116,17 +116,17 @@ class TestExperimentSearch(DatabaseTest):
             subjectType='metabolite',
         )
 
-        search = ExperimentSearch(self.db_session, study=s, strain_ids=[strain1.id])
+        search = StudyExperimentSearch(self.db_session, study=s, strain_ids=[strain1.id])
         self._assertEqualPublicIds(search.fetch_results(), [e1, e2])
 
-        search = ExperimentSearch(self.db_session, study=s, strain_ids=[strain2.id])
+        search = StudyExperimentSearch(self.db_session, study=s, strain_ids=[strain2.id])
         self._assertEqualPublicIds(search.fetch_results(), [e2])
 
-        search = ExperimentSearch(self.db_session, study=s, metabolite_ids=[metabolite.id])
+        search = StudyExperimentSearch(self.db_session, study=s, metabolite_ids=[metabolite.id])
         self._assertEqualPublicIds(search.fetch_results(), [e2, e3])
 
         # Searching for both finds experiments with either one:
-        search = ExperimentSearch(
+        search = StudyExperimentSearch(
             self.db_session,
             study=s,
             strain_ids=[strain2.id],
@@ -149,16 +149,16 @@ class TestExperimentSearch(DatabaseTest):
         mr3 = self.create_modeling_result(type='baranyi_roberts', measurementContextId=mc2.id)
         mr4 = self.create_modeling_result(type='custom_2', measurementContextId=mc2.id)
 
-        search = ExperimentSearch(self.db_session, study=s, modeling_types=['baranyi_roberts'])
+        search = StudyExperimentSearch(self.db_session, study=s, modeling_types=['baranyi_roberts'])
         self._assertEqualPublicIds(search.fetch_results(), [e1, e2])
 
-        search = ExperimentSearch(self.db_session, study=s, modeling_types=['custom_1'])
+        search = StudyExperimentSearch(self.db_session, study=s, modeling_types=['custom_1'])
         self._assertEqualPublicIds(search.fetch_results(), [e1])
 
-        search = ExperimentSearch(self.db_session, study=s, modeling_types=['custom_2'])
+        search = StudyExperimentSearch(self.db_session, study=s, modeling_types=['custom_2'])
         self._assertEqualPublicIds(search.fetch_results(), [e2])
 
-        search = ExperimentSearch(self.db_session, study=s, modeling_types=['custom_1', 'custom_2'])
+        search = StudyExperimentSearch(self.db_session, study=s, modeling_types=['custom_1', 'custom_2'])
         self._assertEqualPublicIds(search.fetch_results(), [e1, e2])
 
     def _assertEqualPublicIds(self, list1, list2):

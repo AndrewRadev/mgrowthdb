@@ -56,7 +56,7 @@ class TestSearch(PageTest):
         s1 = bootstrap_study(self.db_session, 'synthetic_gut', 'test_user')
         s2 = bootstrap_study(self.db_session, 'ri_bt_bh_in_chemostat_controls', 'test_user')
 
-        response = self.client.get('/advanced-search/', query_string={
+        response = self.client.get('/search/advanced/', query_string={
             'clauses-0-option': 'Study name',
             'clauses-0-value': 'Synthetic human gut',
         })
@@ -66,7 +66,7 @@ class TestSearch(PageTest):
         self.assertIn("Synthetic human gut bacterial community", response_text)
         self.assertNotIn("RI, BT and BH in chemostat: Controls", response_text)
 
-        response = self.client.get('/advanced-search/', query_string={
+        response = self.client.get('/search/advanced/', query_string={
             'clauses-0-option': 'Study name',
             'clauses-0-value': 'chemostat',
         })
@@ -81,7 +81,7 @@ class TestSearch(PageTest):
         self.db_session.add(s1)
         self.db_session.commit()
 
-        response = self.client.get('/advanced-search/', query_string={
+        response = self.client.get('/search/advanced/', query_string={
             'clauses-0-option': 'Study name',
             'clauses-0-value': 'a',
         })
