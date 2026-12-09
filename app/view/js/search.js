@@ -94,6 +94,14 @@ Page('.search-page', function($page) {
     $clause.remove();
   });
 
+  /*
+   * Data search:
+   **/
+  $page.on('change', '.js-bioreplicate-select,.js-compartment-select', function() {
+    let $container = $(this).parents('.js-search-result');
+    updateBioreplicateVisibility($container);
+  });
+
   function updateSearch() {
     let $searchForm  = $page.find('.js-search-form');
     let $resultsList = $page.find('.js-results-list');
@@ -134,5 +142,26 @@ Page('.search-page', function($page) {
     template_clause = template_clause.replaceAll('id="', `id="clauses-${clause_index}-`);
 
     return template_clause;
+  }
+
+  function updateBioreplicateVisibility($searchResult) {
+    let $bioreplicateSelect = $searchResult.find('.js-bioreplicate-select');
+    let bioreplicateId = $bioreplicateSelect.find('option:selected').data('bioreplicateId');
+
+    let $compartmentSelect = $searchResult.find('.js-compartment-select');
+    let compartmentId = $compartmentSelect.find('option:selected').data('compartmentId');
+
+    let $containers = $searchResult.find('.js-bioreplicate-container');
+    $containers.addClass('hidden');
+
+    // Show all containers with this bioreplicate id
+    let $bioreplicateContainers = $containers.filter(`[data-bioreplicate-id="${bioreplicateId}"]`)
+    $bioreplicateContainers.removeClass('hidden');
+
+    // Only if compartments are present, hide the ones that are different from the selected one:
+    if (compartmentId) {
+      $bioreplicateContainers.addClass('hidden');
+      $bioreplicateContainers.filter(`[data-compartment-id="${compartmentId}"]`).removeClass('hidden');
+    }
   }
 });
