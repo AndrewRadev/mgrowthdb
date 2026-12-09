@@ -9,6 +9,8 @@
   {% endif %}
 
   {% for experiment in experiments: %}
+    {% set study = experiment.study %}
+
     <li class="js-search-result experiment-search-result">
       <h3 class="flex-row flex-gap-10">
         <a href="{{ url_for('experiment_show_page', publicId=experiment.publicId) }}">
@@ -16,6 +18,12 @@
         </a>
 
         <div class="flex-row flex-right flex-gap-10 flex-start">
+          <a
+              href="{{ url_for('study_show_page', publicId=study.publicId) }}"
+              data-tooltip="{{ study.name }}">
+            [{{ study.publicId }}]
+          </a>
+
           {% if not experiment.study.isPublished: %}
             <span
                 class="icon icon-invisible flex-end"
@@ -31,6 +39,9 @@
           {% endif %}
         </div>
       </h3>
+
+      <p class="small">
+      </p>
 
       {% if experiment.description: %}
         <p class="margin-bottom-10">
@@ -52,13 +63,13 @@
       <div class="form-row">
         {% for bioreplicate in experiment.bioreplicates: %}
           <div
-              class="bioreplicate-container flex-row small {{ "hidden" if loop.index0 > 0 }}"
+              class="bioreplicate-container small {{ "hidden" if loop.index0 > 0 }}"
               data-bioreplicate-name="{{ bioreplicate.name }}">
             {% for subject_type in ['bioreplicate', 'strain', 'metabolite']: %}
               {% set contexts = bioreplicate.contexts_for_subject_type(subject_type) %}
 
               {% if contexts: %}
-                <div class="measurement-group mc-{{ subject_type }} flex-1">
+                <div class="measurement-group mc-{{ subject_type }}">
                   <strong class="small">
                     {% if subject_type == 'bioreplicate': %}
                       Community-level measurements
