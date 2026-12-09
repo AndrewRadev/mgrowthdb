@@ -1,3 +1,4 @@
+{% from 'utils/_action_buttons.html' import render_action_buttons %}
 {% from 'pages/search/_strains_and_metabolites.html' import render_strains_and_metabolites %}
 
 {% macro render_experiment_list(experiments, search, offset) %}
@@ -8,78 +9,79 @@
   {% endif %}
 
   {% for experiment in experiments: %}
-    <li class="js-search-result">
-      <div class="search-experiment">
-        <h3 class="flex-row flex-gap-10">
-          <a href="{{ url_for('experiment_show_page', publicId=experiment.publicId) }}">
-            {{ experiment.nameWithId|highlight(search.query_words) }}
-          </a>
+    <li class="js-search-result experiment-search-result">
+      <h3 class="flex-row flex-gap-10">
+        <a href="{{ url_for('experiment_show_page', publicId=experiment.publicId) }}">
+          {{ experiment.nameWithId|highlight(search.query_words) }}
+        </a>
 
-          <div class="flex-row flex-right flex-gap-10 flex-start">
-            {% if not experiment.study.isPublished: %}
-              <span
-                  class="icon icon-invisible flex-end"
-                  data-tooltip="This experiment's study is not published yet. You're seeing it because you uploaded it, you have permission to manage it, or you're an admin.">
-              </span>
-            {% endif %}
+        <div class="flex-row flex-right flex-gap-10 flex-start">
+          {% if not experiment.study.isPublished: %}
+            <span
+                class="icon icon-invisible flex-end"
+                data-tooltip="This experiment's study is not published yet. You're seeing it because you uploaded it, you have permission to manage it, or you're an admin.">
+            </span>
+          {% endif %}
 
-            {% if experiment.study.manageable_by_user(g.current_user): %}
-              <span
-                  class="icon icon-tool flex-end"
-                  data-tooltip="You are able to manage this experiment, either because you uploaded its study or because you've given someone the right to edit it.">
-              </span>
-            {% endif %}
+          {% if experiment.study.manageable_by_user(g.current_user): %}
+            <span
+                class="icon icon-tool flex-end"
+                data-tooltip="You are able to manage this experiment, either because you uploaded its study or because you've given someone the right to edit it.">
+            </span>
+          {% endif %}
+        </div>
+      </h3>
+
+      {% if experiment.description: %}
+        <p class="margin-bottom-10">
+          {{ experiment.description }}
+        </p>
+      {% endif %}
+
+      <div class="form-row small-input-row">
+        <label>
+          <span>Bioreplicate:</span>
+          <select name="bioreplicate" class="form-input-blue form-input-small small">
+            {% for bioreplicate in experiment.bioreplicates: %}
+              <option>{{ bioreplicate.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="form-row">
+        {% for bioreplicate in experiment.bioreplicates: %}
+          <div
+              class="bioreplicate-container flex-row small {{ "hidden" if loop.index0 > 0 }}"
+              data-bioreplicate-name="{{ bioreplicate.name }}">
+            {% for subject_type in ['bioreplicate', 'strain', 'metabolite']: %}
+              {% set contexts = bioreplicate.contexts_for_subject_type(subject_type) %}
+
+              {% if contexts: %}
+                <div class="measurement-group mc-{{ subject_type }} flex-1">
+                  <strong class="small">
+                    {% if subject_type == 'bioreplicate': %}
+                      Community-level measurements
+                    {% elif subject_type == 'strain': %}
+                      Strain-level measurements
+                    {% elif subject_type == 'metabolite': %}
+                      Metabolite measurements
+                    {% endif %}
+                  </strong>
+
+                  <ul class="measurement-list">
+                    {% for mc in contexts: %}
+                      <li>
+                        {{ render_action_buttons(mc.bioreplicate, context_ids=[mc.id]) }}
+                        {{ mc.get_short_label() }}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            {% endfor %}
           </div>
-        </h3>
-
-        {% if experiment.description: %}
-          <p class="margin-top-6">
-            {{ experiment.description }}
-          </p>
-        {% endif %}
-
-        <div class="form-row small-input-row">
-          <label>
-            <span>Bioreplicate:</span>
-            <select name="bioreplicate" class="form-input-blue form-input-small">
-              {% for bioreplicate in experiment.bioreplicates: %}
-                <option>{{ bioreplicate.name }}</option>
-              {% endfor %}
-            </select>
-          </label>
-        </div>
-
-        <div class="form-row">
-          {% for bioreplicate in experiment.bioreplicates: %}
-            <div
-                class="bioreplicate-container flex-row small {{ "hidden" if loop.index0 > 0 }}"
-                data-bioreplicate-name="{{ bioreplicate.name }}">
-              {% for subject_type in ['bioreplicate', 'strain', 'metabolite']: %}
-                {% set contexts = bioreplicate.contexts_for_subject_type(subject_type) %}
-
-                {% if contexts: %}
-                  <div class="mc-{{ subject_type }} flex-1 box">
-                    <strong class="small">
-                      {% if subject_type == 'bioreplicate': %}
-                        Community-level
-                      {% elif subject_type == 'strain': %}
-                        Strain-level
-                      {% elif subject_type == 'metabolite': %}
-                        Metabolite
-                      {% endif %}
-                    </strong>
-
-                    <ul>
-                      {% for mc in contexts: %}
-                        <li>{{ mc.get_short_label() }}</li>
-                      {% endfor %}
-                    </ul>
-                  </div>
-                {% endif %}
-              {% endfor %}
-            </div>
-          {% endfor %}
-        </div>
+        {% endfor %}
       </div>
     </li>
   {% endfor %}

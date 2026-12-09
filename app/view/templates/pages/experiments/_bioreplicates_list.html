@@ -32,7 +32,7 @@
                 {% set technique    = measurement_context.technique %}
 
                 <div class="js-table-row">
-                  {{ render_action_buttons(bioreplicate, context_ids=[measurement_context.id], position='left') }}
+                  {{ render_action_buttons(bioreplicate, context_ids=[measurement_context.id]) }}
                   {{ measurement_context.get_chart_label() }}
                 </div>
 
@@ -52,12 +52,13 @@
 
                     <ul class="modeling-results small">
                       {% for modeling_result in measurement_context.publishedModelingResults: %}
-                        <li class="{{ "highlight" if search and search.modeling_result_matches(modeling_result) }}">
+                        {% set highlight = search and search.modeling_result_matches(modeling_result) %}
+
+                        <li class="{{ "highlight" if highlight }}">
                           {{ render_action_buttons(
                             bioreplicate,
                             context_ids=[measurement_context.id],
-                            model_id=modeling_result.id,
-                            position='left'
+                            model_id=modeling_result.id
                           ) }}
 
                           {{ modeling_result.model_name }}
