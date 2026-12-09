@@ -6,7 +6,7 @@ from app.model.lib.study_experiment_search import StudyExperimentSearch
 from tests.database_test import DatabaseTest
 
 
-class TestExperimentSearch(DatabaseTest):
+class TestStudyExperimentSearch(DatabaseTest):
     def test_text_query(self):
         s1 = self.create_study()
         e1 = self.create_experiment(studyId=s1.publicId, name="Foo")
