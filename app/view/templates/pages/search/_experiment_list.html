@@ -33,10 +33,53 @@
         </h3>
 
         {% if experiment.description: %}
-          {{ experiment.description }}
+          <p class="margin-top-6">
+            {{ experiment.description }}
+          </p>
         {% endif %}
 
-        TODO show data
+        <div class="form-row small-input-row">
+          <label>
+            <span>Bioreplicate:</span>
+            <select name="bioreplicate" class="form-input-blue form-input-small">
+              {% for bioreplicate in experiment.bioreplicates: %}
+                <option>{{ bioreplicate.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          {% for bioreplicate in experiment.bioreplicates: %}
+            <div
+                class="bioreplicate-container flex-row small {{ "hidden" if loop.index0 > 0 }}"
+                data-bioreplicate-name="{{ bioreplicate.name }}">
+              {% for subject_type in ['bioreplicate', 'strain', 'metabolite']: %}
+                {% set contexts = bioreplicate.contexts_for_subject_type(subject_type) %}
+
+                {% if contexts: %}
+                  <div class="mc-{{ subject_type }} flex-1 box">
+                    <strong class="small">
+                      {% if subject_type == 'bioreplicate': %}
+                        Community-level
+                      {% elif subject_type == 'strain': %}
+                        Strain-level
+                      {% elif subject_type == 'metabolite': %}
+                        Metabolite
+                      {% endif %}
+                    </strong>
+
+                    <ul>
+                      {% for mc in contexts: %}
+                        <li>{{ mc.get_short_label() }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
       </div>
     </li>
   {% endfor %}

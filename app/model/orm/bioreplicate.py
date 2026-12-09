@@ -59,6 +59,9 @@ class Bioreplicate(OrmBase):
         """
         return None
 
+    def contexts_for_subject_type(self, target_type):
+        return [mc for mc in self.measurementContexts if mc.subjectType == target_type]
+
     def get_df(self, db_session):
         from app.model.orm import Measurement, MeasurementContext
 
