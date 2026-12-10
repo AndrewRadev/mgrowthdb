@@ -59,11 +59,10 @@ class Bioreplicate(OrmBase):
         """
         return None
 
-    def select_contexts(self, subject_type=None, compartment_id=None):
+    def select_contexts(self, subject_types, compartment_id=None):
         contexts = self.measurementContexts
+        contexts = filter(lambda mc: mc.subjectType in subject_types, contexts)
 
-        if subject_type is not None:
-            contexts = filter(lambda mc: mc.subjectType == subject_type, contexts)
         if compartment_id is not None:
             contexts = filter(lambda mc: mc.compartmentId == compartment_id, contexts)
 

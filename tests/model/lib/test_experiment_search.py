@@ -14,20 +14,20 @@ class TestExperimentSearch(DatabaseTest):
         admin = self.create_user(isAdmin=True)
 
         s1 = self.create_study(name="Test study 1", publishedAt=datetime.now(UTC))
-        e11 = self.create_experiment(studyId=s1.publicId)
-        e12 = self.create_experiment(studyId=s1.publicId)
+        e11 = self._create_measured_experiment(studyId=s1.publicId)
+        e12 = self._create_measured_experiment(studyId=s1.publicId)
         s2 = self.create_study(name="Test study 2", publishedAt=datetime.now(UTC))
-        e21 = self.create_experiment(studyId=s2.publicId)
+        e21 = self._create_measured_experiment(studyId=s2.publicId)
 
         # Not published, won't show up if there is no user:
         s3 = self.create_study(name="Test study 3", publishedAt=None)
-        e31 = self.create_experiment(studyId=s3.publicId)
-        e32 = self.create_experiment(studyId=s3.publicId)
+        e31 = self._create_measured_experiment(studyId=s3.publicId)
+        e32 = self._create_measured_experiment(studyId=s3.publicId)
         self.create_study_user(studyUniqueID=s3.uuid, userUniqueID=user2.uuid)
 
         # Owned by a particular user:
         s4 = self.create_study(name="Test study 4", publishedAt=None, ownerUuid=user1.uuid)
-        e41 = self.create_experiment(studyId=s4.publicId)
+        e41 = self._create_measured_experiment(studyId=s4.publicId)
 
         search = ExperimentSearch(self.db_session)
         self._assertEqualPublicIds(search.fetch_results(), [e21, e12, e11])
@@ -48,14 +48,14 @@ class TestExperimentSearch(DatabaseTest):
         admin = self.create_user(isAdmin=True)
 
         s1 = self.create_study()
-        e11 = self.create_experiment(studyId=s1.publicId)
-        e12 = self.create_experiment(studyId=s1.publicId)
+        e11 = self._create_measured_experiment(studyId=s1.publicId)
+        e12 = self._create_measured_experiment(studyId=s1.publicId)
         s2 = self.create_study()
-        e21 = self.create_experiment(studyId=s2.publicId)
-        e22 = self.create_experiment(studyId=s2.publicId)
+        e21 = self._create_measured_experiment(studyId=s2.publicId)
+        e22 = self._create_measured_experiment(studyId=s2.publicId)
         s3 = self.create_study()
-        e31 = self.create_experiment(studyId=s3.publicId)
-        e32 = self.create_experiment(studyId=s3.publicId)
+        e31 = self._create_measured_experiment(studyId=s3.publicId)
+        e32 = self._create_measured_experiment(studyId=s3.publicId)
 
         search = ExperimentSearch(self.db_session, user=admin, per_page=3)
         self._assertEqualPublicIds(search.fetch_results(), [e32, e31, e22])
@@ -66,33 +66,83 @@ class TestExperimentSearch(DatabaseTest):
         self.assertTrue(search.has_more)
 
     def test_filtering_by_subject_type(self):
-        user = self.create_user()
-        s = self.create_study(publishedAt=datetime.now(UTC), ownerUuid=user.uuid)
+        s = self.create_study(publishedAt=datetime.now(UTC))
 
-        e1 = self.create_experiment(studyId=s.publicId)
-        b1 = self.create_bioreplicate(experimentId=e1.publicId)
-        mc11 = self.create_measurement_context(bioreplicateId=b1.id, subjectType='bioreplicate')
-        mc12 = self.create_measurement_context(bioreplicateId=b1.id, subjectType='strain')
+        e1 = self._create_measured_experiment(
+            studyId=s.publicId,
+            subject_types=['bioreplicate', 'strain'],
+        )
+        e2 = self._create_measured_experiment(
+            studyId=s.publicId,
+            subject_types=['bioreplicate', 'metabolite'],
+        )
+        e3 = self._create_measured_experiment(
+            studyId=s.publicId,
+            subject_types=['strain', 'metabolite'],
+        )
 
-        e2 = self.create_experiment(studyId=s.publicId)
-        b2 = self.create_bioreplicate(experimentId=e2.publicId)
-        mc21 = self.create_measurement_context(bioreplicateId=b2.id, subjectType='bioreplicate')
-        mc21 = self.create_measurement_context(bioreplicateId=b2.id, subjectType='metabolite')
+        search = ExperimentSearch(self.db_session)
+        self._assertEqualPublicIds(search.fetch_results(), [e3, e2, e1])
 
-        search = ExperimentSearch(self.db_session, user=user)
+        search = ExperimentSearch(self.db_session, subject_types=['strain'])
+        self._assertEqualPublicIds(search.fetch_results(), [e3, e1])
+
+        search = ExperimentSearch(self.db_session, subject_types=['metabolite'])
+        self._assertEqualPublicIds(search.fetch_results(), [e3, e2])
+
+        search = ExperimentSearch(self.db_session, subject_types=['strain', 'metabolite'])
+        self._assertEqualPublicIds(search.fetch_results(), [e3, e2, e1])
+
+        search = ExperimentSearch(self.db_session, subject_types=['bioreplicate'])
         self._assertEqualPublicIds(search.fetch_results(), [e2, e1])
 
-        search = ExperimentSearch(self.db_session, user=user, subject_types=['strain'])
-        self._assertEqualPublicIds(search.fetch_results(), [e1])
+    def test_extracting_data_based_on_filters(self):
+        s = self.create_study(publishedAt=datetime.now(UTC))
 
-        search = ExperimentSearch(self.db_session, user=user, subject_types=['metabolite'])
-        self._assertEqualPublicIds(search.fetch_results(), [e2])
+        e = self.create_experiment(studyId=s.publicId)
 
-        search = ExperimentSearch(self.db_session, user=user, subject_types=['strain', 'metabolite'])
-        self._assertEqualPublicIds(search.fetch_results(), [e2, e1])
+        c1 = self.create_compartment(studyId=s.publicId)
+        self.create_experiment_compartment(compartmentId=c1.id, experimentId=e.publicId)
+        c2 = self.create_compartment(studyId=s.publicId)
+        self.create_experiment_compartment(compartmentId=c2.id, experimentId=e.publicId)
 
-        search = ExperimentSearch(self.db_session, user=user, subject_types=['bioreplicate'])
-        self._assertEqualPublicIds(search.fetch_results(), [e2, e1])
+        b1 = self.create_bioreplicate(experimentId=e.publicId)
+        b2 = self.create_bioreplicate(experimentId=e.publicId)
+        b3 = self.create_bioreplicate(experimentId=e.publicId)
+        b4 = self.create_bioreplicate(experimentId=e.publicId)
+
+        mc1 = self.create_measurement_context(bioreplicateId=b1.id, compartmentId=c1.id, subjectType='bioreplicate')
+        mc2 = self.create_measurement_context(bioreplicateId=b2.id, compartmentId=c1.id, subjectType='strain')
+        mc3 = self.create_measurement_context(bioreplicateId=b3.id, compartmentId=c2.id, subjectType='metabolite')
+        mc4 = self.create_measurement_context(bioreplicateId=b4.id, compartmentId=c2.id, subjectType='metabolite')
+
+        search = ExperimentSearch(self.db_session, subject_types=['bioreplicate'])
+        experiment_data = search.filter_experiment_data(e)
+        self.assertEqual(experiment_data.bioreplicates, [b1])
+        self.assertEqual(experiment_data.compartments, [c1])
+        self.assertEqual(experiment_data.context_data, [
+            (b1, c1, [mc1])
+        ])
+
+        search = ExperimentSearch(self.db_session, subject_types=['strain', 'metabolite'])
+        experiment_data = search.filter_experiment_data(e)
+        self.assertEqual(experiment_data.bioreplicates, [b2, b3, b4])
+        self.assertEqual(experiment_data.compartments, [c1, c2])
+        self.assertEqual(experiment_data.context_data, [
+            (b2, c1, [mc2]),
+            (b3, c2, [mc3]),
+            (b4, c2, [mc4]),
+        ])
+
+    def _create_measured_experiment(self, subject_types=None, **params):
+        subject_types = subject_types or ['bioreplicate', 'strain', 'metabolite']
+
+        e = self.create_experiment(**params)
+        b = self.create_bioreplicate(experimentId=e.publicId)
+        for subject_type in subject_types:
+            self.create_measurement_context(bioreplicateId=b.id, subjectType=subject_type)
+
+        return e
 
     def _assertEqualPublicIds(self, list1, list2):
         get_public_id = lambda s: s.publicId

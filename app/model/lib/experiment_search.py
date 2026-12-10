@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import sqlalchemy as sql
 
 from app.model.orm import (
@@ -14,14 +16,14 @@ class ExperimentSearch:
         self,
         db_session,
         user=None,
-        subject_types=[],
+        subject_types=None,
         sort_order='uploadDate_desc',
         per_page=10,
         offset=0,
     ):
         self.db_session    = db_session
         self.user          = user
-        self.subject_types = subject_types
+        self.subject_types = subject_types or ['bioreplicate', 'strain', 'metabolite']
         self.per_page      = per_page
         self.offset        = offset
         self.sort_order    = sort_order
@@ -58,17 +60,15 @@ class ExperimentSearch:
 
         db_query = db_query.order_by(*order_clauses)
 
-        if self.subject_types:
-            apply_query = lambda q: (
-                q
-                .join(Bioreplicate)
-                .join(MeasurementContext)
-                .where(MeasurementContext.subjectType.in_(self.subject_types))
-            )
-            db_query = apply_query(db_query)
-            db_count_query = apply_query(db_count_query)
-
-        print(db_query)
+        # Apply subject type filter:
+        apply_query = lambda q: (
+            q
+            .join(Bioreplicate)
+            .join(MeasurementContext)
+            .where(MeasurementContext.subjectType.in_(self.subject_types))
+        )
+        db_query = apply_query(db_query)
+        db_count_query = apply_query(db_count_query)
 
         results = self.db_session.scalars(db_query).all()
         count   = self.db_session.scalars(db_count_query).one()
@@ -77,6 +77,27 @@ class ExperimentSearch:
             self.has_more = True
 
         return results
+
+    def filter_experiment_data(self, experiment):
+        bioreplicates = []
+        compartments = []
+
+        context_data = []
+        for b, c in [(b, c) for b in experiment.bioreplicates for c in experiment.compartments]:
+            mcs = b.select_contexts(compartment_id=c.id, subject_types=self.subject_types)
+            if len(mcs):
+                if b not in bioreplicates:
+                    bioreplicates.append(b)
+                if c not in compartments:
+                    compartments.append(c)
+                context_data.append((b, c, mcs))
+
+        return SimpleNamespace(
+            show_compartments=len(compartments) > 1,
+            bioreplicates=bioreplicates,
+            compartments=compartments,
+            context_data=context_data,
+        )
 
     def _build_publish_clause(self):
         if self.user and self.user.isAdmin:

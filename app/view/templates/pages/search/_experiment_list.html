@@ -46,7 +46,7 @@
         </p>
       {% endif %}
 
-      {% set show_compartments = experiment.compartments|length > 1 %}
+      {% set experiment_data = search.filter_experiment_data(experiment) %}
 
       <div class="form-row small-input-row">
         <label>
@@ -54,19 +54,19 @@
           <select
               name="bioreplicate"
               class="js-bioreplicate-select form-input-blue form-input-small small">
-            {% for bioreplicate in experiment.bioreplicates: %}
+            {% for bioreplicate in experiment_data.bioreplicates: %}
               <option data-bioreplicate-id="{{ bioreplicate.id }}">{{ bioreplicate.name }}</option>
             {% endfor %}
           </select>
         </label>
 
-        {% if show_compartments: %}
+        {% if experiment_data.show_compartments: %}
           <label>
             <span>Compartment</span>
             <select
                 name="compartment"
                 class="js-compartment-select form-input-blue form-input-small small">
-              {% for compartment in experiment.compartments: %}
+              {% for compartment in experiment_data.compartments: %}
                 <option data-compartment-id="{{ compartment.id }}">{{ compartment.name }}</option>
               {% endfor %}
             </select>
@@ -75,48 +75,40 @@
       </div>
 
       <div class="form-row">
-        {% for bioreplicate in experiment.bioreplicates: %}
-          {% set is_first_bioreplicate = loop.index0 == 0 %}
+        {% for bioreplicate, compartment, contexts in experiment_data.context_data: %}
+          {% set is_first_entry = loop.index0 == 0 %}
 
-          {% for compartment in experiment.compartments: %}
-            {% set is_first_compartment = loop.index0 == 0 %}
-            {% set is_first_entry = (is_first_bioreplicate and is_first_compartment)  %}
+          <div
+              class="js-bioreplicate-container bioreplicate-container small {{ "hidden" if not is_first_entry }}"
+              data-compartment-id="{{ compartment.id }}"
+              data-bioreplicate-id="{{ bioreplicate.id }}">
+            {% for subject_type in search.subject_types: %}
+              {% set contexts_with_subject = contexts|selectattr('subjectType', 'equalto', subject_type)|list %}
 
-            <div
-                class="js-bioreplicate-container bioreplicate-container small {{ "hidden" if not is_first_entry }}"
-                data-compartment-id="{{ compartment.id }}"
-                data-bioreplicate-id="{{ bioreplicate.id }}">
-              {% for subject_type in ['bioreplicate', 'strain', 'metabolite']: %}
-                {% set contexts = bioreplicate.select_contexts(
-                  subject_type=subject_type,
-                  compartment_id=compartment.id,
-                ) %}
+              {% if contexts_with_subject: %}
+                <div class="measurement-group mc-{{ subject_type }}">
+                  <strong class="small">
+                    {% if subject_type == 'bioreplicate': %}
+                      Community-level measurements
+                    {% elif subject_type == 'strain': %}
+                      Strain-level measurements
+                    {% elif subject_type == 'metabolite': %}
+                      Metabolite measurements
+                    {% endif %}
+                  </strong>
 
-                {% if contexts: %}
-                  <div class="measurement-group mc-{{ subject_type }}">
-                    <strong class="small">
-                      {% if subject_type == 'bioreplicate': %}
-                        Community-level measurements
-                      {% elif subject_type == 'strain': %}
-                        Strain-level measurements
-                      {% elif subject_type == 'metabolite': %}
-                        Metabolite measurements
-                      {% endif %}
-                    </strong>
-
-                    <ul class="measurement-list">
-                      {% for mc in contexts: %}
-                        <li>
-                          {{ render_action_buttons(mc.bioreplicate, context_ids=[mc.id]) }}
-                          {{ mc.get_short_label() }}
-                        </li>
-                      {% endfor %}
-                    </ul>
-                  </div>
-                {% endif %}
-              {% endfor %}
-            </div>
-          {% endfor %}
+                  <ul class="measurement-list">
+                    {% for mc in contexts_with_subject: %}
+                      <li>
+                        {{ render_action_buttons(mc.bioreplicate, context_ids=[mc.id]) }}
+                        {{ mc.get_short_label() }}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
         {% endfor %}
       </div>
     </li>

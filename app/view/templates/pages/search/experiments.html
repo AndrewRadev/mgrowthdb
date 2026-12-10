@@ -44,14 +44,47 @@
         <form
             action="{{ url_for('experiment_search_page') }}"
             class="simple-form js-search-form">
-          <p>
-            TODO form fields
-          </p>
+          <div class="form-row small-input-row">
+            <fieldset>
+              <legend>Measurement subject</legend>
+              <div>
+                <label>
+                  <input
+                      type="checkbox"
+                      class="js-subject-type-checkbox"
+                      {{ "checked" if 'bioreplicate' in search.subject_types else "" }}
+                      name="subject_types"
+                      value="bioreplicate" />
+                  Community
+                </label>
+                <br>
+                <label>
+                  <input
+                      type="checkbox"
+                      {{ "checked" if 'strain' in search.subject_types else "" }}
+                      class="js-subject-type-checkbox"
+                      name="subject_types"
+                      value="strain" />
+                  Strain
+                </label>
+                <br>
+                <label>
+                  <input
+                      type="checkbox"
+                      {{ "checked" if 'strain' in search.subject_types else "" }}
+                      class="js-subject-type-checkbox"
+                      name="subject_types"
+                      value="metabolite" />
+                  Metabolite
+                </label>
+              </div>
+            </fieldset>
+          </div>
 
           <div class="form-row">
             <div class="flex-right flex-row flex-gap-6">
               <input type="submit" value="🔍 Search" />
-              <a href="{{ url_for('advanced_search_index_page') }}" class="white-button">
+              <a href="{{ url_for('experiment_search_page') }}" class="white-button">
                 🧹 Clear
               </a>
             </div>

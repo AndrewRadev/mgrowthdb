@@ -102,6 +102,9 @@ Page('.search-page', function($page) {
     updateBioreplicateVisibility($container);
   });
 
+  // Trigger search automatically
+  $page.on('change', '.js-subject-type-checkbox', updateSearch)
+
   function updateSearch() {
     let $searchForm  = $page.find('.js-search-form');
     let $resultsList = $page.find('.js-results-list');
