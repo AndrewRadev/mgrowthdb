@@ -103,7 +103,8 @@ Page('.search-page', function($page) {
   });
 
   // Trigger search automatically
-  $page.on('change', '.js-subject-type-checkbox', updateSearch)
+  $page.on('change', '.js-change-trigger', updateSearch)
+  $page.on('keyup', '.js-keyup-trigger', _.debounce(updateSearch, 200));
 
   function updateSearch() {
     let $searchForm  = $page.find('.js-search-form');

@@ -51,9 +51,9 @@
                 <label>
                   <input
                       type="checkbox"
-                      class="js-subject-type-checkbox"
+                      class="js-change-trigger"
                       {{ "checked" if 'bioreplicate' in search.subject_types else "" }}
-                      name="subject_types"
+                      name="subjectTypes"
                       value="bioreplicate" />
                   Community
                 </label>
@@ -62,8 +62,8 @@
                   <input
                       type="checkbox"
                       {{ "checked" if 'strain' in search.subject_types else "" }}
-                      class="js-subject-type-checkbox"
-                      name="subject_types"
+                      class="js-change-trigger"
+                      name="subjectTypes"
                       value="strain" />
                   Strain
                 </label>
@@ -72,10 +72,36 @@
                   <input
                       type="checkbox"
                       {{ "checked" if 'strain' in search.subject_types else "" }}
-                      class="js-subject-type-checkbox"
-                      name="subject_types"
+                      class="js-change-trigger"
+                      name="subjectTypes"
                       value="metabolite" />
                   Metabolite
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Experiment properties</legend>
+              <div class="flex-column flex-gap-6">
+                <label>
+                  <span>Cultivation mode</span>
+                  <select name="cultivationMode" class="form-input-blue js-change-trigger">
+                    <option value="">Any</option>
+                    <option value="batch">Batch</option>
+                    <option value="fed-batch">Fed-batch</option>
+                    <option value="chemostat">Chemostat</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Community size</span>
+                  <input
+                      type="number"
+                      step="1"
+                      name="communitySize"
+                      class="form-input-blue form-input-small js-change-trigger js-keyup-trigger"
+                      style="width: 100px;" />
                 </label>
               </div>
             </fieldset>

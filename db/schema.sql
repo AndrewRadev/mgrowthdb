@@ -227,6 +227,7 @@ CREATE TABLE Experiments (
   cultivationMode varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   communityId int DEFAULT NULL,
   publicId varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  communitySize int NOT NULL DEFAULT '0',
   PRIMARY KEY (publicId),
   UNIQUE KEY Experiments_publicId (publicId),
   KEY fk_1 (studyId),
@@ -964,5 +965,6 @@ INSERT INTO MigrationVersions VALUES
 (122,'2026_12_01_142244_add_straininfo_fields_to_taxa','2026-12-05 14:52:55'),
 (123,'2026_12_02_113540_add_searchable_name_to_taxa','2026-12-05 14:53:10'),
 (124,'2026_12_02_123036_add_taxon_id_to_study_strains','2026-12-05 14:53:10'),
-(126,'2026_12_06_170749_add_straininfo_deposit_index_to_taxa','2026-12-06 16:45:40');
+(126,'2026_12_06_170749_add_straininfo_deposit_index_to_taxa','2026-12-06 16:45:40'),
+(130,'2026_12_10_172754_add_community_size_to_experiments','2026-12-10 16:34:48');
 

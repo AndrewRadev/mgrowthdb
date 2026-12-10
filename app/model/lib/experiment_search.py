@@ -4,6 +4,8 @@ import sqlalchemy as sql
 
 from app.model.orm import (
     Bioreplicate,
+    Community,
+    CommunityStrain,
     Experiment,
     MeasurementContext,
     Study,
@@ -17,21 +19,25 @@ class ExperimentSearch:
         db_session,
         user=None,
         subject_types=None,
+        cultivation_mode="",
+        community_size=None,
         sort_order='uploadDate_desc',
         per_page=10,
         offset=0,
     ):
-        self.db_session    = db_session
-        self.user          = user
-        self.subject_types = subject_types or ['bioreplicate', 'strain', 'metabolite']
-        self.per_page      = per_page
-        self.offset        = offset
-        self.sort_order    = sort_order
+        self.db_session       = db_session
+        self.user             = user
+        self.subject_types    = subject_types or ['bioreplicate', 'strain', 'metabolite']
+        self.cultivation_mode = cultivation_mode
+        self.community_size   = community_size
+        self.per_page         = per_page
+        self.offset           = offset
+        self.sort_order       = sort_order
 
         self.has_more = False
 
     def fetch_results(self):
-        publish_clause = self._build_publish_clause()
+        where_clauses = [self._build_publish_clause()]
 
         if self.sort_order == 'publicationDate_asc':
             order_clauses = (Study.publicationDate.asc(),)
@@ -42,12 +48,18 @@ class ExperimentSearch:
         else:
             order_clauses = (Experiment.publicId.desc(),)
 
+        if self.cultivation_mode != '':
+            where_clauses.append(Experiment.cultivationMode == self.cultivation_mode)
+
+        if self.community_size:
+            where_clauses.append(Experiment.communitySize == int(self.community_size))
+
         db_query = (
             sql.select(Experiment)
             .join(Study)
             .join(StudyUser, isouter=True)
             .group_by(Experiment.publicId)
-            .where(publish_clause)
+            .where(*where_clauses)
             .limit(self.per_page)
             .offset(self.offset)
         )
@@ -55,7 +67,7 @@ class ExperimentSearch:
             sql.select(sql.func.count(Experiment.publicId.distinct()))
             .join(Study)
             .join(StudyUser, isouter=True)
-            .where(publish_clause)
+            .where(*where_clauses)
         )
 
         db_query = db_query.order_by(*order_clauses)

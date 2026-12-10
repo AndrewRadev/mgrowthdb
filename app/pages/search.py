@@ -106,7 +106,9 @@ def experiment_search_page():
     search = ExperimentSearch(
         g.db_session,
         user=g.current_user,
-        subject_types=request.args.getlist('subject_types') or [],
+        cultivation_mode=request.args.get('cultivationMode', ''),
+        community_size=request.args.get('communitySize'),
+        subject_types=request.args.getlist('subjectTypes') or [],
         sort_order=request.args.get('sort', g.search_sort_order),
         per_page=int(request.args.get('perPage', g.search_items_per_page)),
         offset=int(request.args.get('offset', '0')),

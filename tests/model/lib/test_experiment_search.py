@@ -134,6 +134,33 @@ class TestExperimentSearch(DatabaseTest):
             (b4, c2, [mc4]),
         ])
 
+    def test_filtering_by_cultivation_mode(self):
+        s = self.create_study(publishedAt=datetime.now(UTC))
+        e1 = self._create_measured_experiment(studyId=s.publicId, cultivationMode='batch')
+        e2 = self._create_measured_experiment(studyId=s.publicId, cultivationMode='chemostat')
+
+        search = ExperimentSearch(self.db_session, cultivation_mode='batch')
+        self.assertEqual(search.fetch_results(), [e1])
+
+        search = ExperimentSearch(self.db_session, cultivation_mode='chemostat')
+        self.assertEqual(search.fetch_results(), [e2])
+
+    def test_filtering_by_community_size(self):
+        s = self.create_study(publishedAt=datetime.now(UTC))
+
+        e1 = self._create_measured_experiment(studyId=s.publicId, communitySize=1)
+        e2 = self._create_measured_experiment(studyId=s.publicId, communitySize=2)
+        e3 = self._create_measured_experiment(studyId=s.publicId, communitySize=3)
+
+        search = ExperimentSearch(self.db_session, community_size=1)
+        self.assertEqual(search.fetch_results(), [e1])
+
+        search = ExperimentSearch(self.db_session, community_size="2")
+        self.assertEqual(search.fetch_results(), [e2])
+
+        search = ExperimentSearch(self.db_session, community_size=3)
+        self.assertEqual(search.fetch_results(), [e3])
+
     def _create_measured_experiment(self, subject_types=None, **params):
         subject_types = subject_types or ['bioreplicate', 'strain', 'metabolite']
 
