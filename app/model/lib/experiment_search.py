@@ -178,8 +178,25 @@ class ExperimentSearch:
                 active_filters[action].append(chebi_id)
                 active_chebi_ids.append(chebi_id)
 
+        or_clauses = []
+
         if not has_filters:
             return query
+
+        if active_filters['increases']:
+            or_clauses.append(sql.and_(
+                MeasurementContext.subjectExternalId.in_(active_filters['increases']),
+                MeasurementContext.valueDelta > 0
+            ))
+        if active_filters['decreases']:
+            or_clauses.append(sql.and_(
+                MeasurementContext.subjectExternalId.in_(active_filters['decreases']),
+                MeasurementContext.valueDelta < 0
+            ))
+        if active_filters['is present']:
+            or_clauses.append(
+                MeasurementContext.subjectExternalId.in_(active_filters['is present']),
+            )
 
         return (
             query
@@ -187,7 +204,7 @@ class ExperimentSearch:
                 sql.select(MeasurementContext.bioreplicateId)
                 .where(
                     MeasurementContext.subjectType == 'metabolite',
-                    MeasurementContext.subjectExternalId.in_(active_chebi_ids)
+                    sql.or_(*or_clauses),
                 )
             ))
         )

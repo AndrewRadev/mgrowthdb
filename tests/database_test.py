@@ -261,20 +261,14 @@ class DatabaseTest(unittest.TestCase):
         compartment_id  = self._get_or_create_dependency(params, 'compartmentId', ('compartment', 'id'))
         technique_id    = self._get_or_create_dependency(params, 'id', ('measurement_technique', 'id'))
 
-        subject_type = params.pop('subjectType', 'bioreplicate')
-        if subject_type == 'strain':
-            factory = 'study_strain'
-        else:
-            factory = subject_type
-
-        subject_id = self._get_or_create_dependency(params, 'subjectId', (factory, 'id'))
+        subject_id = self._get_or_create_dependency(params, 'subjectId', ('bioreplicate', 'id'))
 
         params = {
             'studyId':           study_id,
             'bioreplicateId':    bioreplicate_id,
             'compartmentId':     compartment_id,
             'techniqueId':       technique_id,
-            'subjectType':       subject_type,
+            'subjectType':       'bioreplicate',
             'subjectId':         subject_id,
             'subjectExternalId': f"EXT:{subject_id}",
             **params,

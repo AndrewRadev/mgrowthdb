@@ -72,6 +72,10 @@ class MeasurementContext(OrmBase):
     growthRate: Mapped[Decimal] = mapped_column(sql.Numeric(20, 2), nullable=True)
     auc:        Mapped[Decimal] = mapped_column(sql.Numeric(21, 2), nullable=True)
 
+    valueStart: Mapped[Decimal] = mapped_column(sql.Numeric(25, 3), nullable=True)
+    valueEnd:   Mapped[Decimal] = mapped_column(sql.Numeric(25, 3), nullable=True)
+    valueDelta: Mapped[Decimal] = mapped_column(sql.Numeric(25, 3), nullable=True)
+
     @property
     def readyModelingResults(self):
         return [mr for mr in self.modelingResults if mr.state == 'ready']
@@ -221,3 +225,12 @@ class MeasurementContext(OrmBase):
             values.append(float(measurement.value))
 
         return np.trapezoid(values, times)
+
+    def set_value_metrics(self):
+        measurement_values = [m.value for m in self.measurements if m.value is not None]
+        if len(measurement_values) == 0:
+            return
+
+        self.valueStart = measurement_values[0]
+        self.valueEnd   = measurement_values[-1]
+        self.valueDelta = self.valueEnd - self.valueStart

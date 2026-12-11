@@ -258,11 +258,15 @@ CREATE TABLE MeasurementContexts (
   subjectExternalId varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   growthRate decimal(20,3) DEFAULT NULL,
   auc float DEFAULT NULL,
+  valueStart decimal(25,3) DEFAULT NULL,
+  valueEnd decimal(25,3) DEFAULT NULL,
+  valueDelta decimal(25,3) DEFAULT NULL,
   PRIMARY KEY (id),
   KEY MeasurementContexts_fk_1 (bioreplicateId),
   KEY MeasurementContexts_fk_2 (compartmentId),
   KEY MeasurementContexts_fk_3 (techniqueId),
   KEY MeasurementContexts_fk_4 (studyId),
+  KEY MeasurementContexts_valueDelta (valueDelta),
   CONSTRAINT MeasurementContexts_fk_1 FOREIGN KEY (bioreplicateId) REFERENCES Bioreplicates (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT MeasurementContexts_fk_2 FOREIGN KEY (compartmentId) REFERENCES Compartments (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT MeasurementContexts_fk_3 FOREIGN KEY (techniqueId) REFERENCES MeasurementTechniques (id) ON DELETE CASCADE ON UPDATE CASCADE,
@@ -966,5 +970,6 @@ INSERT INTO MigrationVersions VALUES
 (123,'2026_12_02_113540_add_searchable_name_to_taxa','2026-12-05 14:53:10'),
 (124,'2026_12_02_123036_add_taxon_id_to_study_strains','2026-12-05 14:53:10'),
 (126,'2026_12_06_170749_add_straininfo_deposit_index_to_taxa','2026-12-06 16:45:40'),
-(130,'2026_12_10_172754_add_community_size_to_experiments','2026-12-10 16:34:48');
+(130,'2026_12_10_172754_add_community_size_to_experiments','2026-12-10 16:34:48'),
+(132,'2026_12_11_124300_add_value_property_fields_to_measurement_contexts','2026-12-11 11:44:42');
 
