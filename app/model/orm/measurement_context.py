@@ -72,6 +72,10 @@ class MeasurementContext(OrmBase):
     growthRate: Mapped[Decimal] = mapped_column(sql.Numeric(20, 2), nullable=True)
     auc:        Mapped[Decimal] = mapped_column(sql.Numeric(21, 2), nullable=True)
 
+    valueStart: Mapped[Decimal] = mapped_column(sql.Numeric(25, 3), nullable=True)
+    valueEnd:   Mapped[Decimal] = mapped_column(sql.Numeric(25, 3), nullable=True)
+    valueDelta: Mapped[Decimal] = mapped_column(sql.Numeric(25, 3), nullable=True)
+
     @property
     def readyModelingResults(self):
         return [mr for mr in self.modelingResults if mr.state == 'ready']
@@ -102,6 +106,39 @@ class MeasurementContext(OrmBase):
         )
 
         return execute_into_df(db_session, query)
+
+    def get_short_label(self):
+        from markupsafe import Markup, escape
+
+        technique    = self.technique
+        bioreplicate = self.bioreplicate
+        compartment  = self.compartment
+        experiment   = bioreplicate.experiment
+
+        if technique.subjectType == 'metabolite':
+            label_parts = [f"<b>{escape(self.subjectName)}</b>"]
+            if self.technique.studyTechnique.label:
+                label_parts.append(f"<b>({escape(self.technique.studyTechnique.label)})</b>")
+        else:
+            label_parts = [escape(technique.short_name)]
+
+        if technique.subjectType == 'bioreplicate':
+            label_parts.append('of the')
+
+            if experiment.community and len(experiment.community.strains) == 1:
+                label_parts.append('monoculture')
+            else:
+                label_parts.append('community')
+        elif technique.subjectType == 'metabolite':
+            # Nothing to add
+            pass
+        else:
+            label_parts.append('of')
+            label_parts.append(f"<b>{self.subjectName}</b>")
+
+        label = ' '.join(label_parts)
+
+        return Markup(label)
 
     def get_chart_label(self, model_name=None):
         from markupsafe import Markup, escape
@@ -188,3 +225,12 @@ class MeasurementContext(OrmBase):
             values.append(float(measurement.value))
 
         return np.trapezoid(values, times)
+
+    def set_value_metrics(self):
+        measurement_values = [m.value for m in self.measurements if m.value is not None]
+        if len(measurement_values) == 0:
+            return
+
+        self.valueStart = measurement_values[0]
+        self.valueEnd   = measurement_values[-1]
+        self.valueDelta = self.valueEnd - self.valueStart

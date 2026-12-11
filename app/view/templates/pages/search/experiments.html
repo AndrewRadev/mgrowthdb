@@ -1,0 +1,151 @@
+{% from 'utils/_form_errors.html' import render_form_errors %}
+{% from 'pages/search/_experiment_list.html' import render_experiment_list %}
+{% from 'pages/search/experiment_search/_metabolite_subform.html' import render_metabolite_subform %}
+
+{% extends '_layout.html' %}
+
+{% block title %}: Data search{% endblock %}
+
+{% block content %}
+  <div class="container search-page">
+    <div style="font-size: 14px; float: right">
+      {{ "searching"|help_link("❓ Help", css_class="white-button small-button") }}
+    </div>
+
+    <h1>
+      <span class="icon icon-emoji">🔍</span>
+      Explore microbial growth studies
+    </h1>
+
+    <ul class="tabs">
+      <li>
+        <a href="{{ url_for('search_index_page') }}">
+          Study search
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('advanced_search_index_page') }}">
+          Advanced study search
+        </a>
+      </li>
+      <li class="current">
+        <a href="{{ url_for('experiment_search_page') }}">
+          Data search (beta)
+        </a>
+      </li>
+    </ul>
+
+    <article>
+      <p>
+        Here, you can find data uploads with the requested parameters, grouped
+        by their experiment.
+      </p>
+
+      <p>
+        <form
+            action="{{ url_for('experiment_search_page') }}"
+            class="simple-form js-search-form">
+          <div class="form-row small-input-row">
+            <fieldset>
+              <legend>Measurement subject</legend>
+              <div>
+                <label>
+                  <input
+                      type="checkbox"
+                      class="js-change-trigger"
+                      {{ "checked" if 'bioreplicate' in search.subject_types else "" }}
+                      name="subjectTypes"
+                      value="bioreplicate" />
+                  Community
+                </label>
+                <br>
+                <label>
+                  <input
+                      type="checkbox"
+                      {{ "checked" if 'strain' in search.subject_types else "" }}
+                      class="js-change-trigger"
+                      name="subjectTypes"
+                      value="strain" />
+                  Strain
+                </label>
+                <br>
+                <label>
+                  <input
+                      type="checkbox"
+                      {{ "checked" if 'strain' in search.subject_types else "" }}
+                      class="js-change-trigger"
+                      name="subjectTypes"
+                      value="metabolite" />
+                  Metabolite
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Experiment properties</legend>
+              <div class="flex-column flex-gap-6">
+                <label>
+                  <span>Cultivation mode</span>
+                  <select name="cultivationMode" class="form-input-blue js-change-trigger">
+                    <option value="">Any</option>
+                    <option value="batch">Batch</option>
+                    <option value="fed-batch">Fed-batch</option>
+                    <option value="chemostat">Chemostat</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Community size</span>
+                  <input
+                      type="number"
+                      step="1"
+                      min="0"
+                      name="communitySize"
+                      value="{{ search.community_size }}"
+                      class="form-input-blue form-input-small js-change-trigger js-keyup-trigger"
+                      style="width: 100px;" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="js-metabolite-filters">
+              <legend>Metabolite filters</legend>
+
+              <div class="metabolite-subform-row flex-column flex-gap-6 js-subform-list">
+                {% for metabolite, action in search.fetch_metabolites(): %}
+                  {{ render_metabolite_subform(metabolite, action) }}
+                {% endfor %}
+              </div>
+
+              <div class="form-row flex-row">
+                <a href="#" class="white-button small-button flex-row flex-right js-add-trigger js-add-metabolite-filter-trigger">
+                  <span class="icon icon-add"></span> Add
+                </a>
+              </div>
+
+              <template class="metabolite-filter-form">
+                {{ render_metabolite_subform(metabolite=None, action=None) }}
+              </template>
+            </fieldset>
+          </div>
+
+          <div class="form-row">
+            <div class="flex-right flex-row flex-gap-6">
+              <input type="submit" value="🔍 Search" />
+              <a href="{{ url_for('experiment_search_page') }}" class="white-button">
+                🧹 Clear
+              </a>
+            </div>
+          </div>
+        </form>
+
+        {% if experiments: %}
+          <ol class="results-list js-results-list">
+            {{ render_experiment_list(experiments, search, offset) }}
+          </ol>
+        {% endif %}
+      </p>
+    </article>
+  </div>
+{% endblock %}

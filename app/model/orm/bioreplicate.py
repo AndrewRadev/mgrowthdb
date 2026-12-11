@@ -59,6 +59,15 @@ class Bioreplicate(OrmBase):
         """
         return None
 
+    def select_contexts(self, subject_types, compartment_id=None):
+        contexts = self.measurementContexts
+        contexts = filter(lambda mc: mc.subjectType in subject_types, contexts)
+
+        if compartment_id is not None:
+            contexts = filter(lambda mc: mc.compartmentId == compartment_id, contexts)
+
+        return list(contexts)
+
     def get_df(self, db_session):
         from app.model.orm import Measurement, MeasurementContext
 

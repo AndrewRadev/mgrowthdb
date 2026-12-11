@@ -46,10 +46,10 @@ class Measurement(OrmBase):
     compartment:  Mapped['Compartment']          = context_relationship()
     technique:    Mapped['MeasurementTechnique'] = context_relationship()
 
-    timeInSeconds: Mapped[int] = mapped_column(sql.Integer,     nullable=False)
+    timeInSeconds: Mapped[int] = mapped_column(sql.Integer, nullable=False)
 
-    value: Mapped[Decimal] = mapped_column(sql.Numeric(20, 2), nullable=True)
-    std:   Mapped[Decimal] = mapped_column(sql.Numeric(20, 2), nullable=True)
+    value: Mapped[Decimal] = mapped_column(sql.Numeric(25, 3), nullable=True)
+    std:   Mapped[Decimal] = mapped_column(sql.Numeric(25, 3), nullable=True)
 
     @hybrid_property
     def timeInHours(self):
@@ -150,6 +150,7 @@ class Measurement(OrmBase):
         # Calculate AUC:
         for _, context in context_cache.items():
             context.auc = context.calculate_auc()
+            context.set_value_metrics()
             db_session.add(context)
 
         db_session.commit()

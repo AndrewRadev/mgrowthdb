@@ -1,0 +1,142 @@
+{% from 'utils/_action_buttons.html' import render_action_buttons %}
+{% from 'pages/search/_strains_and_metabolites.html' import render_strains_and_metabolites %}
+
+{% macro render_experiment_list(experiments, search, offset) %}
+  {% if experiments|length == 0: %}
+    <p class="help">
+      Couldn't find a experiment with these parameters.
+    </p>
+  {% endif %}
+
+  {% for experiment in experiments: %}
+    {% set study = experiment.study %}
+
+    <li class="js-search-result experiment-search-result">
+      <h3 class="flex-row flex-gap-10">
+        <a href="{{ url_for('experiment_show_page', publicId=experiment.publicId) }}">
+          {{ experiment.nameWithId|highlight(search.query_words) }}
+        </a>
+
+        <div class="flex-row flex-right flex-gap-10 flex-start">
+          <a
+              href="{{ url_for('study_show_page', publicId=study.publicId) }}"
+              data-tooltip="{{ study.name }}">
+            [{{ study.publicId }}]
+          </a>
+
+          {% if not experiment.study.isPublished: %}
+            <span
+                class="icon icon-invisible flex-end"
+                data-tooltip="This experiment's study is not published yet. You're seeing it because you uploaded it, you have permission to manage it, or you're an admin.">
+            </span>
+          {% endif %}
+
+          {% if experiment.study.manageable_by_user(g.current_user): %}
+            <span
+                class="icon icon-tool flex-end"
+                data-tooltip="You are able to manage this experiment, either because you uploaded its study or because you've given someone the right to edit it.">
+            </span>
+          {% endif %}
+        </div>
+      </h3>
+
+      {% if experiment.description: %}
+        <p class="margin-bottom-10">
+          {{ experiment.description }}
+        </p>
+      {% endif %}
+
+      {% set experiment_data = search.filter_experiment_data(experiment) %}
+
+      <div class="form-row small-input-row">
+        <label>
+          <span>Bioreplicate</span>
+          <select
+              name="bioreplicate"
+              class="js-bioreplicate-select form-input-blue form-input-small small">
+            {% for bioreplicate in experiment_data.bioreplicates: %}
+              <option data-bioreplicate-id="{{ bioreplicate.id }}">{{ bioreplicate.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        {% if experiment_data.show_compartments: %}
+          <label>
+            <span>Compartment</span>
+            <select
+                name="compartment"
+                class="js-compartment-select form-input-blue form-input-small small">
+              {% for compartment in experiment_data.compartments: %}
+                <option data-compartment-id="{{ compartment.id }}">{{ compartment.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endif %}
+
+        {% for bioreplicate, compartment, contexts in experiment_data.context_data: %}
+          {% set is_first_entry = loop.index0 == 0 %}
+
+          <span
+              class="js-bioreplicate-container {{ "hidden" if not is_first_entry }}"
+              data-bioreplicate-id="{{ bioreplicate.id }}"
+              data-compartment-id="{{ compartment.id }}">
+            {% set context_ids = contexts|map(attribute="id")|list %}
+            {{ render_action_buttons(bioreplicate, context_ids=context_ids) }}
+          </span>
+        {% endfor %}
+      </div>
+
+      <div class="form-row">
+        {% for bioreplicate, compartment, contexts in experiment_data.context_data: %}
+          {% set is_first_entry = loop.index0 == 0 %}
+
+          <div
+              class="js-bioreplicate-container bioreplicate-container small {{ "hidden" if not is_first_entry }}"
+              data-compartment-id="{{ compartment.id }}"
+              data-bioreplicate-id="{{ bioreplicate.id }}">
+            {% for subject_type in search.subject_types: %}
+              {% set contexts_with_subject = contexts|selectattr('subjectType', 'equalto', subject_type)|list %}
+
+              {% if contexts_with_subject: %}
+                <div class="measurement-group mc-{{ subject_type }}">
+                  <strong class="small">
+                    {% if subject_type == 'bioreplicate': %}
+                      Community-level measurements
+                    {% elif subject_type == 'strain': %}
+                      Strain-level measurements
+                    {% elif subject_type == 'metabolite': %}
+                      Metabolite measurements
+                    {% endif %}
+                  </strong>
+
+                  <ul class="measurement-list">
+                    {% for mc in contexts_with_subject: %}
+                      <li class="measurement-context-container">
+                        {{ render_action_buttons(mc.bioreplicate, context_ids=[mc.id]) }}
+                        {{ mc.get_short_label() }}
+
+                        {% if mc.subjectType == 'metabolite' and search.has_metabolite_filters: %}
+                          <br>
+                          <span class="smaller">
+                            change over time:
+                            {{ "+" if mc.valueDelta > 0 }}{{ mc.valueDelta }} {{ mc.units }}
+                          </span>
+                        {% endif %}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </li>
+  {% endfor %}
+
+  {% if search.has_more: %}
+    <a href="#" class="white-button load-more js-load-more">
+      Load more
+    </a>
+  {% endif %}
+{% endmacro %}

@@ -1,13 +1,18 @@
-{% from 'utils/_dataframe.html' import render_dataframe %}
 {% from 'pages/search/_strains_and_metabolites.html' import render_strains_and_metabolites %}
 
-{% macro render_results_list(studies, offset) %}
+{% macro render_study_list(studies, search, offset) %}
+  {% if studies|length == 0: %}
+    <p class="help">
+      Couldn't find a study with these parameters.
+    </p>
+  {% endif %}
+
   {% for study in studies: %}
-    <li>
-      <div class="search-result">
+    <li class="js-search-result">
+      <div class="search-study">
         <h3 class="flex-row flex-gap-10">
           <a href="{{ url_for('study_show_page', publicId=study.publicId) }}">
-            {{ study.nameWithId }}
+            {{ study.nameWithId|highlight(search.query_words) }}
           </a>
 
           <div class="flex-row flex-right flex-gap-10 flex-start">
@@ -40,22 +45,16 @@
         </h3>
 
         {% if study.description: %}
-          {{ study.description|format_text(first_paragraph=True) }}
+          {{ study.description|highlight(search.query_words)|format_text(first_paragraph=True, p_class="small") }}
         {% endif %}
 
         <p class="small">
-          <strong>Project</strong>:
-          <a href="{{ url_for('project_show_page', publicId=study.project.publicId) }}">
-            [{{ study.project.publicId }}] {{ study.project.name }}
-          </a>
-          <br>
-
           {% if study.url and study.url != '': %}
             <strong>Publication</strong>:
             {{ study.url|external_link() }}
 
             {% if study.authors: %}
-              by {{ study.authors|author_link_list(limit=10) }}
+              by {{ study.authors|author_link_list(query_words=search.query_words, limit=10) }}
             {% endif %}
 
             {% if study.publicationDate: %}
@@ -64,6 +63,30 @@
             {% endif %}
           {% endif %}
         </p>
+
+        {% if search.query_words: %}
+          {% if study.project.publicId in search.query_words: %}
+            <p class="small">
+              <strong>Project</strong>:
+              <a href="{{ url_for('project_show_page', publicId=study.project.publicId) }}">
+                {{ study.project.nameWithId|highlight(search.query_words) }}
+              </a>
+            </p>
+          {% endif %}
+
+          {% set matching_experiments = study.find_queried_experiments(search.query_words) %}
+          {% if matching_experiments: %}
+            <p class="small">
+              {% for experiment in matching_experiments: %}
+                <strong>Experiment</strong>:
+                <a href="{{ url_for('experiment_show_page', publicId=experiment.publicId) }}">
+                  {{ experiment.nameWithId|highlight(search.query_words) }}
+                </a>
+                <br>
+              {% endfor %}
+            </p>
+          {% endif %}
+        {% endif %}
 
         <p class="small">
           {% if study.studyTechniques: %}
@@ -85,8 +108,14 @@
           <strong>{{ study.experiments|length }}</strong> experiments.
         </p>
 
-        {{ render_strains_and_metabolites(study) }}
+        {{ render_strains_and_metabolites(study, search) }}
       </div>
     </li>
   {% endfor %}
+
+  {% if search.has_more: %}
+    <a href="#" class="white-button load-more js-load-more">
+      Load more
+    </a>
+  {% endif %}
 {% endmacro %}

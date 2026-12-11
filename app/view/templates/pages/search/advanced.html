@@ -1,9 +1,9 @@
 {% from 'utils/_form_errors.html' import render_form_errors %}
-{% from 'pages/search/_advanced_results_list.html' import render_results_list %}
+{% from 'pages/search/_advanced_study_list.html' import render_advanced_study_list %}
 
 {% extends '_layout.html' %}
 
-{% block title %}: Search{% endblock %}
+{% block title %}: Advanced study search{% endblock %}
 
 {% block content %}
   <div class="container search-page">
@@ -13,14 +13,32 @@
 
     <h1>
       <span class="icon icon-emoji">🔍</span>
-      Search Microbial Growth Studies
+      Explore microbial growth studies
     </h1>
+
+    <ul class="tabs">
+      <li>
+        <a href="{{ url_for('search_index_page') }}">
+          Study search
+        </a>
+      </li>
+      <li class="current">
+        <a href="{{ url_for('advanced_search_index_page') }}">
+          Advanced study search
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('experiment_search_page') }}">
+          Data search (beta)
+        </a>
+      </li>
+    </ul>
 
     <article>
       <p>
         When conducting an advanced search, you can choose multiple logical
         operators to refine your query and extract precise information from the
-        database. (<a href="{{ url_for('search_index_page') }}">Back to simple search</a>.)
+        database.
       </p>
 
       <p>
@@ -74,7 +92,7 @@
 
         {% if results: %}
           <ol class="results-list">
-            {{ render_results_list(results, offset) }}
+            {{ render_advanced_study_list(results, offset) }}
           </ol>
         {% elif search_submitted: %}
           <p>
