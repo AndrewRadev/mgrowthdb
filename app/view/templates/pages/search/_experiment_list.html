@@ -80,7 +80,7 @@
               class="js-bioreplicate-container {{ "hidden" if not is_first_entry }}"
               data-bioreplicate-id="{{ bioreplicate.id }}"
               data-compartment-id="{{ compartment.id }}">
-            {% set context_ids = bioreplicate.measurementContexts|map(attribute="id")|list %}
+            {% set context_ids = contexts|map(attribute="id")|list %}
             {{ render_action_buttons(bioreplicate, context_ids=context_ids) }}
           </span>
         {% endfor %}
@@ -111,9 +111,17 @@
 
                   <ul class="measurement-list">
                     {% for mc in contexts_with_subject: %}
-                      <li>
+                      <li class="measurement-context-container">
                         {{ render_action_buttons(mc.bioreplicate, context_ids=[mc.id]) }}
                         {{ mc.get_short_label() }}
+
+                        {% if mc.subjectType == 'metabolite' and search.metabolite_filters: %}
+                          <br>
+                          <span class="smaller">
+                            change over time:
+                            {{ "+" if mc.valueDelta > 0 }}{{ mc.valueDelta }} {{ mc.units }}
+                          </span>
+                        {% endif %}
                       </li>
                     {% endfor %}
                   </ul>

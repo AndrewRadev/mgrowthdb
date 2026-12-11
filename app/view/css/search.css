@@ -116,5 +116,10 @@
         list-style: none;
       }
     }
+
+    li.measurement-context-container {
+      padding-left: 6px;
+      border-left: 2px solid var(--dark-blue);
+    }
   }
 }
