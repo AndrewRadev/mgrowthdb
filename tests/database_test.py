@@ -263,6 +263,13 @@ class DatabaseTest(unittest.TestCase):
 
         subject_id = self._get_or_create_dependency(params, 'subjectId', ('bioreplicate', 'id'))
 
+        if params.get('subjectType') == 'strain':
+            ext_id = f"NCBI:{subject_id}"
+        elif params.get('subjectType') == 'metabolite':
+            ext_id = f"CHEBI:{subject_id}"
+        else:
+            ext_id = None
+
         params = {
             'studyId':           study_id,
             'bioreplicateId':    bioreplicate_id,
@@ -270,7 +277,7 @@ class DatabaseTest(unittest.TestCase):
             'techniqueId':       technique_id,
             'subjectType':       'bioreplicate',
             'subjectId':         subject_id,
-            'subjectExternalId': f"EXT:{subject_id}",
+            'subjectExternalId': ext_id,
             **params,
         }
 
