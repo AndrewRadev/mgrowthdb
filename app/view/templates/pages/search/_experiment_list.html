@@ -72,6 +72,18 @@
             </select>
           </label>
         {% endif %}
+
+        {% for bioreplicate, compartment, contexts in experiment_data.context_data: %}
+          {% set is_first_entry = loop.index0 == 0 %}
+
+          <span
+              class="js-bioreplicate-container {{ "hidden" if not is_first_entry }}"
+              data-bioreplicate-id="{{ bioreplicate.id }}"
+              data-compartment-id="{{ compartment.id }}">
+            {% set context_ids = bioreplicate.measurementContexts|map(attribute="id")|list %}
+            {{ render_action_buttons(bioreplicate, context_ids=context_ids) }}
+          </span>
+        {% endfor %}
       </div>
 
       <div class="form-row">

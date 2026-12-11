@@ -160,6 +160,7 @@ Page('.search-page', function($page) {
         $resultsList.html(response);
         $searchInput.removeClass('loading-input');
         initTooltips();
+        initCompareButtons($resultsList);
       }
     });
   }
