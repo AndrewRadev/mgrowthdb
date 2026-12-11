@@ -40,10 +40,9 @@ Page('.search-page', function($page) {
         delay: 100,
         cache: true,
       },
-      templateResult: select2Highlighter,
       templateResult: function(state) {
         let $item = select2Highlighter(state);
-        $item.addClass('search-metabolite-result');
+        $item.addClass('small');
         return $item;
       }
     });
@@ -105,6 +104,49 @@ Page('.search-page', function($page) {
   // Trigger search automatically
   $page.on('change', '.js-change-trigger', updateSearch)
   $page.on('keyup', '.js-keyup-trigger', _.debounce(updateSearch, 200));
+
+  // Initialize selection of metabolites
+  activateSingleMetaboliteSelect($page);
+
+  $page.find('.js-metabolite-filters').each(function() {
+    let $filters = $(this);
+
+    $filters.initClientSideSubform({
+        buildSubform: function(index) {
+          let templateHtml = $filters.find('template.metabolite-filter-form').html();
+          let $metaboliteForm = $("<div />").html(templateHtml).children();
+          return $metaboliteForm;
+        },
+
+        initializeSubform: function($subform) {
+          activateSingleMetaboliteSelect($subform);
+        }
+    });
+  });
+
+  function activateSingleMetaboliteSelect($container) {
+    $container.find('.js-single-metabolite-select').each(function() {
+      let $select = $(this);
+
+      $select.select2({
+        theme: 'custom',
+        width: '100%',
+        ajax: {
+          url: '/metabolites/completion/?with-studies=1',
+          dataType: 'json',
+          delay: 100,
+          cache: true,
+        },
+        templateResult: function(state) {
+          let $item = select2Highlighter(state);
+          $item.addClass('smaller');
+          return $item;
+        }
+      });
+
+      $select.trigger('change');
+    });
+  };
 
   function updateSearch() {
     let $searchForm  = $page.find('.js-search-form');

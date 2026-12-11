@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+import itertools
 
 import sqlalchemy as sql
 
@@ -8,6 +9,7 @@ from app.model.orm import (
     CommunityStrain,
     Experiment,
     MeasurementContext,
+    Metabolite,
     Study,
     StudyUser,
 )
@@ -21,18 +23,20 @@ class ExperimentSearch:
         subject_types=None,
         cultivation_mode="",
         community_size=None,
+        metabolite_filters=[],
         sort_order='uploadDate_desc',
         per_page=10,
         offset=0,
     ):
-        self.db_session       = db_session
-        self.user             = user
-        self.subject_types    = subject_types or ['bioreplicate', 'strain', 'metabolite']
-        self.cultivation_mode = cultivation_mode
-        self.community_size   = community_size
-        self.per_page         = per_page
-        self.offset           = offset
-        self.sort_order       = sort_order
+        self.db_session         = db_session
+        self.user               = user
+        self.subject_types      = subject_types or ['bioreplicate', 'strain', 'metabolite']
+        self.cultivation_mode   = cultivation_mode
+        self.community_size     = community_size
+        self.metabolite_filters = metabolite_filters
+        self.per_page           = per_page
+        self.offset             = offset
+        self.sort_order         = sort_order
 
         self.has_more = False
 
@@ -72,15 +76,11 @@ class ExperimentSearch:
 
         db_query = db_query.order_by(*order_clauses)
 
-        # Apply subject type filter:
-        apply_query = lambda q: (
-            q
-            .join(Bioreplicate)
-            .join(MeasurementContext)
-            .where(MeasurementContext.subjectType.in_(self.subject_types))
-        )
-        db_query = apply_query(db_query)
-        db_count_query = apply_query(db_count_query)
+        db_query       = self._apply_subject_type_filter(db_query)
+        db_count_query = self._apply_subject_type_filter(db_count_query)
+
+        db_query       = self._apply_metabolite_filters(db_query)
+        db_count_query = self._apply_metabolite_filters(db_count_query)
 
         results = self.db_session.scalars(db_query).all()
         count   = self.db_session.scalars(db_count_query).one()
@@ -94,9 +94,19 @@ class ExperimentSearch:
         bioreplicates = []
         compartments = []
 
+        chebi_ids = {c for (c, a) in self.metabolite_filters}
+
         context_data = []
         for b, c in [(b, c) for b in experiment.bioreplicates for c in experiment.compartments]:
-            mcs = b.select_contexts(compartment_id=c.id, subject_types=self.subject_types)
+            mcs = []
+
+            for mc in b.select_contexts(compartment_id=c.id, subject_types=self.subject_types):
+                if chebi_ids and mc.subjectType == 'metabolite':
+                    if mc.subjectExternalId in chebi_ids:
+                        mcs.append(mc)
+                else:
+                    mcs.append(mc)
+
             if len(mcs):
                 if b not in bioreplicates:
                     bioreplicates.append(b)
@@ -111,6 +121,23 @@ class ExperimentSearch:
             context_data=context_data,
         )
 
+    def fetch_metabolites(self):
+        chebi_ids = [c for (c, a) in self.metabolite_filters]
+        if not chebi_ids:
+            return []
+
+        metabolites = self.db_session.scalars(
+            sql.select(Metabolite)
+            .where(Metabolite.chebiId.in_(chebi_ids))
+        ).all()
+
+        metabolites_by_id = {
+            chebi_id: next(group)
+            for (chebi_id, group) in itertools.groupby(metabolites, lambda c: c.chebiId)
+        }
+
+        return [(metabolites_by_id[chebi_id], action) for chebi_id, action in self.metabolite_filters]
+
     def _build_publish_clause(self):
         if self.user and self.user.isAdmin:
             # Noop, show everything
@@ -123,3 +150,44 @@ class ExperimentSearch:
             )
         else:
             return Study.isPublished
+
+    def _apply_subject_type_filter(self, query):
+        if len(self.subject_types) == 0:
+            return query
+
+        return (
+            query
+            .join(Bioreplicate)
+            .join(MeasurementContext)
+            .where(MeasurementContext.subjectType.in_(self.subject_types))
+        )
+
+    def _apply_metabolite_filters(self, query):
+        active_filters = {
+            'is present': [],
+            'increases': [],
+            'decreases': [],
+        }
+        active_chebi_ids = []
+        has_filters = False
+
+        for chebi_id, action in self.metabolite_filters:
+            if chebi_id is not None:
+                has_filters = True
+                chebi_id = chebi_id.strip()
+                active_filters[action].append(chebi_id)
+                active_chebi_ids.append(chebi_id)
+
+        if not has_filters:
+            return query
+
+        return (
+            query
+            .where(Bioreplicate.id.in_(
+                sql.select(MeasurementContext.bioreplicateId)
+                .where(
+                    MeasurementContext.subjectType == 'metabolite',
+                    MeasurementContext.subjectExternalId.in_(active_chebi_ids)
+                )
+            ))
+        )

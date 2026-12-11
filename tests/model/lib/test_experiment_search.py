@@ -161,6 +161,33 @@ class TestExperimentSearch(DatabaseTest):
         search = ExperimentSearch(self.db_session, community_size=3)
         self.assertEqual(search.fetch_results(), [e3])
 
+    def test_filtering_by_metabolite(self):
+        s = self.create_study(publishedAt=datetime.now(UTC))
+
+        e1 = self._create_measured_experiment(studyId=s.publicId, subject_types=['metabolite'])
+        mc1 = e1.bioreplicates[0].measurementContexts[0]
+        chebi_id_1 = mc1.subjectExternalId
+
+        e2 = self._create_measured_experiment(studyId=s.publicId, subject_types=['metabolite'])
+        mc2 = e2.bioreplicates[0].measurementContexts[0]
+        chebi_id_2 = mc2.subjectExternalId
+
+        e3 = self._create_measured_experiment(studyId=s.publicId)
+
+        self.db_session.commit()
+
+        search = ExperimentSearch(self.db_session, metabolite_filters=[(chebi_id_1, 'is present')])
+        self.assertEqual(search.fetch_results(), [e1])
+
+        search = ExperimentSearch(self.db_session, metabolite_filters=[(chebi_id_2, 'is present')])
+        self.assertEqual(search.fetch_results(), [e2])
+
+        search = ExperimentSearch(self.db_session, metabolite_filters=[
+            (chebi_id_1, 'is present'),
+            (chebi_id_2, 'is present'),
+        ])
+        self.assertEqual(search.fetch_results(), [e2, e1])
+
     def _create_measured_experiment(self, subject_types=None, **params):
         subject_types = subject_types or ['bioreplicate', 'strain', 'metabolite']
 

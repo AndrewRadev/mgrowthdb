@@ -3,6 +3,7 @@ Search for studies based on name, used metabolites, microbial strains, and
 other criteria.
 """
 import re
+import itertools
 
 from flask import (
     g,
@@ -109,6 +110,7 @@ def experiment_search_page():
         cultivation_mode=request.args.get('cultivationMode', ''),
         community_size=request.args.get('communitySize'),
         subject_types=request.args.getlist('subjectTypes') or [],
+        metabolite_filters=_extract_filters(request.args, ['metabolite-chebiId', 'metabolite-action']),
         sort_order=request.args.get('sort', g.search_sort_order),
         per_page=int(request.args.get('perPage', g.search_items_per_page)),
         offset=int(request.args.get('offset', '0')),
@@ -132,3 +134,12 @@ def experiment_search_page():
     response.set_cookie('sort-order', str(search.sort_order))
 
     return response
+
+
+def _extract_filters(multi_dict, keys):
+    entries = []
+
+    for key in keys:
+        entries.append(multi_dict.getlist(key))
+
+    return list(itertools.zip_longest(*entries))

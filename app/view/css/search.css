@@ -1,8 +1,5 @@
 /* Select2 results are floating, so we need to put these at the top level */
 .select2-results {
-  .search-metabolite-result {
-    font-size: 14px;
-  }
   .search-ncbi-result {
     display: flex;
     flex-direction: row;
@@ -78,6 +75,19 @@
     &.loading {
       background: url(/static/images/loader.svg) no-repeat right 10px center;
       pointer-events: none;
+    }
+  }
+
+  .metabolite-subform-row {
+    .select2-selection {
+      height: 32px;
+      font-size: 12px;
+    }
+    .select2-selection__rendered {
+      line-height: 32px !important;
+    }
+    .select2-selection__arrow {
+      height: 32px !important;
     }
   }
 
