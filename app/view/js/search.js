@@ -112,15 +112,19 @@ Page('.search-page', function($page) {
     let $filters = $(this);
 
     $filters.initClientSideSubform({
-        buildSubform: function(index) {
-          let templateHtml = $filters.find('template.metabolite-filter-form').html();
-          let $metaboliteForm = $("<div />").html(templateHtml).children();
-          return $metaboliteForm;
-        },
+      buildSubform: function(index) {
+        let templateHtml = $filters.find('template.metabolite-filter-form').html();
+        let $metaboliteForm = $("<div />").html(templateHtml).children();
+        return $metaboliteForm;
+      },
 
-        initializeSubform: function($subform) {
-          activateSingleMetaboliteSelect($subform);
-        }
+      initializeSubform: function($subform) {
+        activateSingleMetaboliteSelect($subform);
+      },
+
+      afterRemove: function() {
+        updateSearch()
+      }
     });
   });
 

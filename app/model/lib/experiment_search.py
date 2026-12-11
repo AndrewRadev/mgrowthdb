@@ -39,6 +39,7 @@ class ExperimentSearch:
         self.sort_order         = sort_order
 
         self.has_more = False
+        self.has_metabolite_filters = False
 
     def fetch_results(self):
         where_clauses = [self._build_publish_clause()]
@@ -94,7 +95,7 @@ class ExperimentSearch:
         bioreplicates = []
         compartments = []
 
-        chebi_ids = {c for (c, a) in self.metabolite_filters}
+        chebi_ids = {c for (c, a) in self.metabolite_filters if c is not None}
 
         context_data = []
         for b, c in [(b, c) for b in experiment.bioreplicates for c in experiment.compartments]:
@@ -169,18 +170,17 @@ class ExperimentSearch:
             'decreases': [],
         }
         active_chebi_ids = []
-        has_filters = False
 
         for chebi_id, action in self.metabolite_filters:
             if chebi_id is not None:
-                has_filters = True
+                self.has_metabolite_filters = True
                 chebi_id = chebi_id.strip()
                 active_filters[action].append(chebi_id)
                 active_chebi_ids.append(chebi_id)
 
         or_clauses = []
 
-        if not has_filters:
+        if not self.has_metabolite_filters:
             return query
 
         if active_filters['increases']:

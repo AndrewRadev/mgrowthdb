@@ -319,6 +319,9 @@ $.fn.initClientSideSubform = function(params) {
     // Triggered before a form is removed, to do any cleanup elsewhere.
     beforeRemove: function($subform) {},
 
+    // Triggered after a form is removed, to trigger follow-up actions.
+    afterRemove: function($subform) {},
+
     // Run any necessary javascript on the newly-created form:
     initializeSubform: function($subform, index) {},
 
@@ -341,6 +344,7 @@ $.fn.initClientSideSubform = function(params) {
     $subform.first().fadeOut(250, function() {
       params.beforeRemove($subform);
       $(this).remove();
+      params.afterRemove();
     });
   });
 

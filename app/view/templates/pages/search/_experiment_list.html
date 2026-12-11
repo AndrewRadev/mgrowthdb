@@ -115,7 +115,7 @@
                         {{ render_action_buttons(mc.bioreplicate, context_ids=[mc.id]) }}
                         {{ mc.get_short_label() }}
 
-                        {% if mc.subjectType == 'metabolite' and search.metabolite_filters: %}
+                        {% if mc.subjectType == 'metabolite' and search.has_metabolite_filters: %}
                           <br>
                           <span class="smaller">
                             change over time:
