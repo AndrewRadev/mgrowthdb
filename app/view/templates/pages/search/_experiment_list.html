@@ -44,11 +44,34 @@
         </div>
       </h3>
 
-      {% if experiment.description: %}
-        <p class="margin-bottom-10">
-          {{ experiment.description }}
-        </p>
-      {% endif %}
+      <div class="flex-row margin-top-10 margin-bottom-10">
+        <div class="properties small">
+          {% if experiment.description: %}
+            {{ experiment.description }}
+            <br>
+          {% endif %}
+
+          <strong>Cultivation mode</strong>: {{ experiment.cultivationMode }}
+          <br>
+
+          <strong>Community size</strong>: {{ experiment.communitySize }}
+          {% if experiment.communitySize == 1: %}
+            (monoculture)
+          {% endif %}
+          <br>
+
+          {% for compartment in experiment.compartments: %}
+            {% if compartment.mediumName: %}
+              <strong>Medium</strong>:
+              {% if compartment.mediumUrl: %}
+                {{ compartment.mediumUrl|external_link(compartment.mediumName) }}
+              {% else: %}
+                {{ compartment.mediumName }}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
 
       {% set experiment_data = search.filter_experiment_data(experiment) %}
 

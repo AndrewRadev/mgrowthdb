@@ -92,8 +92,15 @@
   }
 
   .experiment-search-result {
+    margin-bottom: 20px;
+
     .measurement-group {
       margin-top: 10px;
+    }
+
+    .description {
+      padding-left: 6px;
+      border-left: 2px solid var(--dark-blue);
     }
 
     .bioreplicate-container {
