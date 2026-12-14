@@ -7,7 +7,9 @@
     {% set prefix = 'custom_strains-{}-'.format(index)  %}
   {% endif %}
 
-  <div class="subform-container box flex-column flex-gap-10 js-subform-container">
+  <div
+      data-preview-url="{{ url_for('upload_custom_strain_preview_fragment') }}"
+    class="subform-container box flex-column flex-gap-10 js-subform-container">
     <input
         name="{{ prefix }}userUniqueID"
         type="hidden"

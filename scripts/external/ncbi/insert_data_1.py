@@ -37,12 +37,17 @@ with get_session() as db_session:
                 elif existing_taxon:
                     print(f"[{progress}] Working on {(ncbi_id, name)}: Update")
                     existing_taxon.name = name
+                    existing_taxon.searchableName = Taxon.generate_searchable_name(name)
                     db_session.add(existing_taxon)
                     db_session.commit()
                 else:
                     print(f"[{progress}] Working on: {(ncbi_id, name)}: Insert")
                     # Accumulate taxa for a batch-insert
-                    data_to_insert.append({'ncbiId': ncbi_id, 'name': name})
+                    data_to_insert.append({
+                        'ncbiId': ncbi_id,
+                        'name': name,
+                        'searchableName': Taxon.generate_searchable_name(name),
+                    })
 
                 if len(data_to_insert) >= batch_size:
                     db_session.execute(sql.insert(Taxon), data_to_insert)

@@ -13,8 +13,27 @@
       gap: 10px;
     }
 
-    .illustration img {
-      margin: 0 auto;
+    .illustration {
+      position: relative;
+
+      img {
+        margin: 0 auto;
+      }
+
+      .floating-logos {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        width: 46px;
+
+        img {
+          background: white;
+          padding: 6px;
+          clip-path: circle(42%);
+        }
+      }
     }
 
     .info {

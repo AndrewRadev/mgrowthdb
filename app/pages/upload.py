@@ -1,5 +1,6 @@
 import io
 
+import sqlalchemy as sql
 from sqlalchemy.orm.exc import NoResultFound
 from flask import (
     g,
@@ -11,7 +12,7 @@ from flask import (
     send_file,
 )
 
-from app.model.orm import ExcelFile
+from app.model.orm import ExcelFile, Taxon
 import app.model.lib.data_spreadsheet as data_spreadsheet
 from app.model.lib.submission_process import (
     persist_submission_to_database,
@@ -156,6 +157,30 @@ def _step2_partial(upload_form, submission_form):
         upload_form=upload_form,
     )
 
+
+def upload_taxon_preview_fragment():
+    taxon_ids = request.form['taxonIds'].split(',')
+
+    taxa = g.db_session.scalars(
+        sql.select(Taxon)
+        .where(Taxon.id.in_(taxon_ids))
+        .order_by(Taxon.name)
+    ).all()
+
+    return render_template(
+        "pages/upload/step2/_taxon_preview.html",
+        taxa=taxa,
+    )
+
+
+def upload_custom_strain_preview_fragment():
+    taxon_id = request.form['taxonId']
+    taxon = g.db_session.get_one(Taxon, taxon_id)
+
+    return render_template(
+        "pages/upload/step2/_custom_strain_preview.html",
+        taxon=taxon,
+    )
 
 def upload_step3_page(id):
     submission_form = _load_submission_form(id, step=3)

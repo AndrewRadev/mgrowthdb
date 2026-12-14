@@ -1,3 +1,37 @@
+/* Select2 results are floating, so we need to put these at the top level */
+.select2-results {
+  .search-metabolite-result {
+    font-size: 14px;
+  }
+  .search-ncbi-result {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    font-size: 14px;
+
+    .rank {
+      align-self: center;
+      margin-left: auto;
+      font-size: 12px;
+      white-space: nowrap;
+      border-radius: var(--border-radius);
+      background: var(--dark-blue);
+      color: #ddd;
+      padding: 0 6px;
+    }
+  }
+  /* Species or "no rank": */
+  .search-ncbi-result {
+    padding-left: 24px;
+  }
+  .search-ncbi-result[data-rank="genus"] {
+    padding-left: 0px;
+  }
+  .search-ncbi-result[data-rank="species"] {
+    padding-left: 12px;
+  }
+}
+
 .search-page {
   .strain-select, .metabolite-select {
     display: none;

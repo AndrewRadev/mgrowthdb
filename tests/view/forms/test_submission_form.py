@@ -139,7 +139,7 @@ class TestSubmissionForm(DatabaseTest):
         submission_form = SubmissionForm.create(db_session=self.db_session, user_uuid='test_user')
         self.assertEqual(submission_form.fetch_taxa(), [])
 
-        submission_form.update_strains({'strains': [t1.ncbiId], 'custom_strains': []})
+        submission_form.update_strains({'strains': [t1.id], 'custom_strains': []})
         submission = submission_form.submission
 
         self.assertEqual(
@@ -148,9 +148,9 @@ class TestSubmissionForm(DatabaseTest):
         )
 
         custom_strains = [
-            {'name': 'R. intestinalis 2',     'species': t1.ncbiId},
-            {'name': 'B. thetaiotaomicron 2', 'species': t2.ncbiId},
-            {'name': 'R. intestinalis 3',     'species': t1.ncbiId},
+            {'name': 'R. intestinalis 2',     'species': t1.id},
+            {'name': 'B. thetaiotaomicron 2', 'species': t2.id},
+            {'name': 'R. intestinalis 3',     'species': t1.id},
             {'name': 'Nonexistent',           'species': '999'},
         ]
         submission_form.update_strains({'strains': [], 'custom_strains': custom_strains})

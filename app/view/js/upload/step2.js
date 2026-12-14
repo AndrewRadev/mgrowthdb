@@ -7,7 +7,7 @@ Page('.upload-page .step-content.step-2.active', function($step2) {
     theme: 'custom',
     minimumInputLength: 1,
     ajax: {
-      url: '/strains/completion/',
+      url: '/taxa/completion/',
       dataType: 'json',
       delay: 150,
       cache: true,
@@ -17,27 +17,17 @@ Page('.upload-page .step-content.step-2.active', function($step2) {
   });
 
   $existingStrainSelect.on('change', function() {
-    let $form       = $existingStrainSelect.parents('form');
-    let $strainList = $form.find('.strain-list');
-    let template    = $form.find('template.strain-list-item').html();
-    let selectedIds = new Set($existingStrainSelect.val());
+    let $form          = $existingStrainSelect.parents('form');
+    let $strainPreview = $form.find('.js-strain-preview');
+    let selectedIds    = $existingStrainSelect.val();
 
-    $strainList.html('');
-
-    $(this).find('option').each(function() {
-      let $option = $(this);
-      let name    = $option.text().replace(/\s*\(NCBI:.*\)/, '');
-      let id      = $option.val();
-
-      if (!selectedIds.has(id)) {
-        return;
+    $.ajax({
+      url: $form.data('previewUrl'),
+      data: {'taxonIds': selectedIds.join(',')},
+      method: 'POST',
+      success: function(response) {
+        $strainPreview.html(response);
       }
-
-      let newListItemHtml = template.
-        replaceAll('${id}', id).
-        replaceAll('${name}', name);
-
-      $strainList.append($(newListItemHtml));
     });
   });
 
@@ -72,7 +62,7 @@ Page('.upload-page .step-content.step-2.active', function($step2) {
         width: '100%',
         minimumInputLength: 1,
         ajax: {
-          url: '/strains/completion/',
+          url: '/taxa/completion/',
           dataType: 'json',
           delay: 100,
           cache: true,
@@ -82,39 +72,20 @@ Page('.upload-page .step-content.step-2.active', function($step2) {
       });
 
       $select.on('change', function() {
-        updateCustomStrainForm($select)
+        let $container     = $select.parents('.js-subform-container');
+        let $strainPreview = $container.find('.js-parent-preview');
+        let selectedId     = $select.val();
+
+        $.ajax({
+          url: $container.data('previewUrl'),
+          data: {'taxonId': selectedId},
+          method: 'POST',
+          success: function(response) {
+            $strainPreview.html(response);
+          }
+        });
       });
       $select.trigger('change');
     }
   })
-
-  function updateCustomStrainForm($select) {
-    let $container     = $select.parents('.js-subform-container');
-    let $parentPreview = $container.find('.js-parent-preview');
-    let template       = $('template.custom-strain-parent-preview').html();
-    let selectedId     = $select.val();
-
-    $parentPreview.html('');
-
-    $select.find('option').each(function() {
-      let $option = $(this);
-      let name    = $option.text().replace(/\s*\(NCBI:.*\)/, '');
-      let id      = $option.val();
-
-      if (selectedId != id) {
-        return;
-      }
-
-      let $nameInput = $container.find('input[name$=-name]');
-      if ($nameInput.val().length == 0) {
-        $nameInput.animateVal(name);
-      }
-
-      let previewHtml = template.
-        replaceAll('${id}', id).
-        replaceAll('${name}', name);
-
-      $parentPreview.append($(previewHtml));
-    });
-  }
 });

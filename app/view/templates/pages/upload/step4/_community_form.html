@@ -30,8 +30,8 @@
             class="form-input-blue form-input-full js-strain-select">
           {% for taxon in submission_form.fetch_taxa(): %}
             <option
-                value="existing|{{ taxon.ncbiId }}"
-                {{ "selected" if strainIdentifiers and "existing|{}".format(taxon.ncbiId) in strainIdentifiers }}>
+                value="existing|{{ taxon.id }}"
+                {{ "selected" if strainIdentifiers and "existing|{}".format(taxon.id) in strainIdentifiers }}>
               {{ taxon.name }} (NCBI:{{ taxon.ncbiId }})
             </option>
           {% endfor %}

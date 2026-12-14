@@ -62,16 +62,35 @@
                 height="100"
                 alt="Illustration of a group of bacteria"
                 src="{{ url_for("static", filename="images/large-icons/bacteria_cropped.png") }}" />
+
+            <div class="floating-logos">
+              <a href="https://www.ncbi.nlm.nih.gov/datasets/taxonomy/" target="_blank" rel="noreferrer">
+                <img
+                    src="{{ url_for('static', filename='images/external-logos/ncbi-symbol.svg') }}"
+                    title="NCBI double helix logo" />
+              </a>
+              <a href="https://straininfo.dsmz.de/" target="_blank" rel="noreferrer">
+                <img
+                    src="{{ url_for('static', filename='images/external-logos/straininfo.png') }}"
+                    title="StrainInfo logo" />
+              </a>
+            </div>
           </div>
 
           <div class="info">
-            <strong>{{ taxa_count|humanize_number }}</strong>
-            taxa imported from NCBI,
+            <strong>{{ ncbi_taxa_count|humanize_number }}</strong>
+            unique taxa imported from NCBI,
+            <strong>{{ straininfo_taxa_count|humanize_number }}</strong>
+            strain deposits imported from StrainInfo,
             <strong>{{ study_strain_count|humanize_number }}</strong> strains measured in uploaded studies.
 
             {% if last_ncbi_update: %}
-              <p class="help">
-                Last updated on <strong>{{ last_ncbi_update }}</strong>.
+              <p class="help smaller">
+                Last NCBI update: <strong>{{ last_ncbi_update }}</strong>
+                {% if last_straininfo_update: %}
+                  <br>
+                  Last StrainInfo update: <strong>{{ last_straininfo_update }}</strong>
+                {% endif %}
               </p>
             {% endif %}
           </div>
@@ -83,16 +102,36 @@
                 height="100"
                 alt="Illustration of trehalose"
                 src="{{ url_for("static", filename="images/large-icons/trehalose_cropped.png") }}" />
+
+            <div class="floating-logos">
+              <a href="https://www.ebi.ac.uk/chebi/" target="_blank" rel="noreferrer">
+                <img
+                    src="{{ url_for('static', filename='images/external-logos/chebi.svg') }}"
+                    title="ChEBI logo" />
+              </a>
+              <a href="https://mediadive.dsmz.de/" target="_blank" rel="noreferrer">
+                <img
+                    src="{{ url_for('static', filename='images/external-logos/mediadive.svg') }}"
+                    title="MediaDive logo" />
+              </a>
+            </div>
           </div>
 
           <div class="info">
             <strong>{{ metabolite_count|humanize_number }}</strong>
             metabolites imported from ChEBI,
-            <strong>{{ study_metabolite_count|humanize_number }}</strong> measured in uploaded studies.
+            <strong>{{ medium_ingredient_count|humanize_number }}</strong>
+            medium ingredients imported from MediaDive,
+            <strong>{{ study_metabolite_count|humanize_number }}</strong>
+            metabolites measured in uploaded studies.
 
             {% if last_chebi_update: %}
-              <p class="help">
-                Last updated on <strong>{{ last_chebi_update }}</strong>.
+              <p class="help smaller">
+                Last ChEBI update: <strong>{{ last_chebi_update }}</strong>
+                {% if last_mediadive_update: %}
+                  <br>
+                  Last MediaDive update: <strong>{{ last_mediadive_update }}</strong>
+                {% endif %}
               </p>
             {% endif %}
           </div>

@@ -118,14 +118,23 @@ def humanize_camelcased_string(string: str):
 
 
 # Adapted from: https://stackoverflow.com/a/16696317
-def download_file(url: str, filename: str):
-    "Downloads the data from the given URL into the target filename"
+def download_http_file(url: str, filename: str):
+    "Downloads the data from the given HTTP URL into the target filename"
     with requests.get(url, stream=True) as r:
         r.raise_for_status()
 
         with open(filename, 'wb') as f:
             for chunk in r.iter_content(chunk_size=8192):
                 f.write(chunk)
+
+# Adapted from: https://stackoverflow.com/a/59647949
+def download_ftp_file(url: str, filename: str):
+    from urllib import request
+    from contextlib import closing
+
+    with closing(request.urlopen(url)) as r:
+        with open(filename, 'wb') as f:
+            shutil.copyfileobj(r, f)
 
 
 def gunzip(path: Path, extracted_path: Optional[Path] = None):

@@ -36,7 +36,15 @@
             <td>
               <ul>
                 {% for strain in strains if strain.notUnknown: %}
-                  <li class="{{ 'highlight' if search and strain.ncbiId in search.ncbiIds else '' }}">
+                  {% set is_highlighted = False %}
+
+                  {% if search and strain.taxon: %}
+                    {% set is_highlighted = is_highlighted or strain.taxon.ncbiId in search.ncbiIds %}
+                    {% set is_highlighted = is_highlighted or strain.taxon.speciesNcbiId in search.ncbiIds  %}
+                    {% set is_highlighted = is_highlighted or strain.taxon.genusNcbiId in search.ncbiIds  %}
+                  {% endif %}
+
+                  <li class="{{ 'highlight' if is_highlighted else '' }}">
                     {{ render_strain_link(strain) }}
                   </li>
                 {% endfor %}

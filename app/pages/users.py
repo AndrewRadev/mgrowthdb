@@ -79,7 +79,7 @@ def user_backdoor_page():
 
     if request.method == 'POST':
         session['user_uuid'] = request.form['user_uuid'].strip()
-        return redirect(url_for('static_home_page'))
+        return redirect(url_for('landing_home_page'))
     else:
         return render_template("pages/users/backdoor.html")
 
@@ -179,7 +179,7 @@ def user_logout_action():
     if 'submission_id' in session:
         del session['submission_id']
 
-    return redirect(url_for('static_home_page'))
+    return redirect(url_for('landing_home_page'))
 
 
 def user_reset_api_key_action():

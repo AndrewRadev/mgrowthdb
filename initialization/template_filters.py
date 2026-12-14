@@ -26,6 +26,7 @@ def init_template_filters(app):
     app.template_filter('humanize_number')(numbers.humanize_number)
 
     app.template_filter('ncbi_url')(urls.ncbi_url)
+    app.template_filter('straininfo_url')(urls.straininfo_url)
     app.template_filter('chebi_url')(urls.chebi_url)
     app.template_filter('external_link')(urls.external_link)
     app.template_filter('help_link')(urls.help_link)

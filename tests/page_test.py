@@ -58,7 +58,10 @@ class PageTest(DatabaseTest):
 
     def _bootstrap_taxa(self):
         for ncbi_id, name in TAXON_NAMES.items():
-            self.create_taxon(ncbiId=ncbi_id, name=name)
+            # Hack to avoid practical issues: The local taxon id and NCBI Id
+            # are set to the same value so that tests can find them
+            # deterministically.
+            self.create_taxon(id=ncbi_id, ncbiId=ncbi_id, name=name)
 
     def _bootstrap_metabolites(self):
         for chebi_id, name in METABOLITE_NAMES.items():

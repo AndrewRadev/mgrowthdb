@@ -70,9 +70,13 @@ class DatabaseTest(unittest.TestCase):
 
     def create_taxon(self, **params):
         self.ncbi_id = getattr(self, 'ncbi_id', 0) + 1
+
+        name = params.get('name', f"Taxon {self.ncbi_id}")
+
         params = {
-            'ncbiId': str(self.ncbi_id),
-            'name':   f"Taxon {self.ncbi_id}",
+            'ncbiId':         self.ncbi_id,
+            'name':           name,
+            'searchableName': Taxon.generate_searchable_name(name),
             **params,
         }
 
@@ -178,15 +182,19 @@ class DatabaseTest(unittest.TestCase):
         return self._create_orm_record(Bioreplicate, params)
 
     def create_study_strain(self, **params):
+        taxon_name    = params.get('taxon', {}).get('name', 'Member 1')
+        taxon_ncbi_id = params.get('taxon', {}).get('ncbiId', None)
+
         study_id = self._get_or_create_dependency(params, 'studyId', ('study', 'publicId'))
-        ncbi_id  = self._get_or_create_dependency(params, 'ncbiId', ('taxon', 'ncbiId'))
+        taxon_id = self._get_or_create_dependency(params, 'taxonId', ('taxon', 'id'))
 
         params = {
-            'name':        'Member 1',
-            'description': 'Member 1',
+            'name':        taxon_name,
+            'ncbiId':      taxon_ncbi_id,
+            'description': taxon_name,
             'studyId':     study_id,
             'defined':     True,
-            'ncbiId':      ncbi_id,
+            'taxonId':     taxon_id,
             **params,
         }
 

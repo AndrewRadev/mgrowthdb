@@ -570,14 +570,11 @@ def _build_strain(db_session, identifier, submission, study, user_uuid):
 
     if identifier.startswith('existing|'):
         taxon_id = identifier.removeprefix('existing|')
-        taxon = db_session.scalars(
-            sql.select(Taxon)
-            .where(Taxon.ncbiId == taxon_id)
-            .limit(1)
-        ).one()
+        taxon = db_session.get_one(Taxon, taxon_id)
 
         strain_params = {
             'name':    taxon.name,
+            'taxonId': taxon.id,
             'ncbiId':  taxon.ncbiId,
             'defined': True,
             **strain_params,
@@ -586,6 +583,13 @@ def _build_strain(db_session, identifier, submission, study, user_uuid):
     elif identifier.startswith('custom|'):
         identifier = identifier.removeprefix('custom|')
         custom_strain_data = _find_custom_strain(submission, identifier)
+        taxon_id = custom_strain_data['species']
+
+        if taxon_id:
+            taxon = db_session.get_one(Taxon, taxon_id)
+            ncbi_id = taxon.ncbiId
+        else:
+            ncbi_id = None
 
         if custom_strain_data is None:
             # Missing strain due to renames
@@ -593,8 +597,9 @@ def _build_strain(db_session, identifier, submission, study, user_uuid):
 
         strain_params = {
             'name':        custom_strain_data['name'],
-            'ncbiId':      custom_strain_data['species'],
             'description': custom_strain_data['description'],
+            'taxonId':     taxon_id,
+            'ncbiId':      ncbi_id,
             'defined':     False,
             **strain_params,
         }

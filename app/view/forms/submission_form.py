@@ -192,11 +192,10 @@ class SubmissionForm:
             if 'species_name' in strain:
                 continue
 
-            strain['species_name'] = self.db_session.scalars(
-                sql.select(Taxon.name)
-                .where(Taxon.ncbiId == strain['species'])
-                .limit(1)
-            ).one_or_none()
+            if taxon := self.db_session.get(Taxon, strain['species']):
+                strain['species_name'] = taxon.name
+            else:
+                strain['species_name'] = None
 
         # Save new strains
         self.submission.studyDesign['custom_strains'] = data['custom_strains']
@@ -246,7 +245,7 @@ class SubmissionForm:
 
         return self.db_session.scalars(
             sql.select(Taxon)
-            .where(Taxon.ncbiId.in_(strains))
+            .where(Taxon.id.in_(strains))
         ).all()
 
     def fetch_medium_ingredient_name(self, mediadive_id):
