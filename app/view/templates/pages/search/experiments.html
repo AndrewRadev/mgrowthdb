@@ -97,6 +97,11 @@
 
                 <label>
                   <span>Community size</span>
+                  <select name="communitySizeOp" class="form-input-blue js-change-trigger">
+                    <option value="eq">equal to</option>
+                    <option value="gt">greater than</option>
+                    <option value="lt">less than</option>
+                  </select>
                   <input
                       type="number"
                       step="1"
@@ -104,7 +109,7 @@
                       name="communitySize"
                       value="{{ search.community_size }}"
                       class="form-input-blue form-input-small js-change-trigger js-keyup-trigger"
-                      style="width: 100px;" />
+                      style="width: 60px;" />
                 </label>
               </div>
             </fieldset>

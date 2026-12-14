@@ -108,6 +108,7 @@ def experiment_search_page():
         g.db_session,
         user=g.current_user,
         cultivation_mode=request.args.get('cultivationMode', ''),
+        community_size_op=request.args.get('communitySizeOp'),
         community_size=request.args.get('communitySize'),
         subject_types=request.args.getlist('subjectTypes') or [],
         metabolite_filters=_extract_filters(request.args, ['metabolite-chebiId', 'metabolite-action']),

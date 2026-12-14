@@ -22,6 +22,7 @@ class ExperimentSearch:
         user=None,
         subject_types=None,
         cultivation_mode="",
+        community_size_op="eq",
         community_size=None,
         metabolite_filters=[],
         sort_order='uploadDate_desc',
@@ -32,6 +33,7 @@ class ExperimentSearch:
         self.user               = user
         self.subject_types      = subject_types or ['bioreplicate', 'strain', 'metabolite']
         self.cultivation_mode   = cultivation_mode
+        self.community_size_op  = community_size_op
         self.community_size     = community_size
         self.metabolite_filters = metabolite_filters
         self.per_page           = per_page
@@ -45,19 +47,26 @@ class ExperimentSearch:
         where_clauses = [self._build_publish_clause()]
 
         if self.sort_order == 'publicationDate_asc':
-            order_clauses = (Study.publicationDate.asc(),)
+            order_clauses = [Study.publicationDate.asc()]
         elif self.sort_order == 'publicationDate_desc':
-            order_clauses = (Study.publicationDate.desc(),)
+            order_clauses = [Study.publicationDate.desc()]
         elif self.sort_order == 'uploadDate_asc':
-            order_clauses = (Experiment.publicId.asc(),)
+            order_clauses = [Experiment.publicId.asc()]
         else:
-            order_clauses = (Experiment.publicId.desc(),)
+            order_clauses = [Experiment.publicId.desc()]
 
         if self.cultivation_mode != '':
             where_clauses.append(Experiment.cultivationMode == self.cultivation_mode)
 
         if self.community_size:
-            where_clauses.append(Experiment.communitySize == int(self.community_size))
+            if self.community_size_op == 'eq':
+                where_clauses.append(Experiment.communitySize == int(self.community_size))
+            elif self.community_size_op == 'gt':
+                where_clauses.append(Experiment.communitySize > int(self.community_size))
+                order_clauses.insert(0, Experiment.communitySize.asc())
+            elif self.community_size_op == 'lt':
+                where_clauses.append(Experiment.communitySize < int(self.community_size))
+                order_clauses.insert(0, Experiment.communitySize.desc())
 
         db_query = (
             sql.select(Experiment)
