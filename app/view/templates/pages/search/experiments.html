@@ -136,8 +136,20 @@
           </div>
 
           <div class="form-row">
-            <div class="js-results-count margin-top-10 hidden">
-              Results: <span class="js-count">N/A</span>
+            <button type="button" class="white-button small js-compare-all">
+              <span class="icon icon-inline icon-small icon-arrows-diff"></span>
+              Compare all visible
+            </button>
+
+            <button type="button" class="white-button small js-uncompare-all">
+              <span class="icon icon-inline icon-small icon-arrows-diff"></span>
+              Uncompare all visible
+            </button>
+
+            <div class="js-results-count flex-row flex-center hidden">
+              <div>
+                Results: <span class="js-count">N/A</span>
+              </div>
             </div>
 
             <div class="flex-right flex-row flex-gap-6">
@@ -150,7 +162,7 @@
         </form>
 
         {% if experiments: %}
-          <ol class="results-list js-results-list">
+          <ol class="results-list js-results-list small">
             {{ render_experiment_list(experiments, search, offset) }}
           </ol>
         {% endif %}

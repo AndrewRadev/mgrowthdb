@@ -35,6 +35,47 @@ Page('.search-page-experiments', function($page) {
     });
   });
 
+  // "Compare all"/"Uncompare all" buttons:
+  $page.on('click', '.js-compare-all', function() {
+    let $compareButtons = $page.find('.js-compare:visible a');
+    let [contextIds, modelIds] = getCompareIds($compareButtons);
+
+    updateCompareData('add', contextIds, modelIds, function(compareData) {
+      $compareButtons.each(function() {
+        let $button    = $(this);
+        let $wrapper   = $button.parents('.js-compare');
+        let $container = $button.parents('.js-compare-container');
+
+        $wrapper.addClass('hidden');
+        $container.find('.js-uncompare').removeClass('hidden');
+
+        // Hide "compare" button, show "uncompare" button
+        $wrapper.addClass('hidden');
+        $container.find('.js-uncompare').removeClass('hidden');
+      });
+    });
+  });
+
+  $page.on('click', '.js-uncompare-all', function() {
+    let $uncompareButtons = $page.find('.js-uncompare:visible a');
+    let [contextIds, modelIds] = getCompareIds($uncompareButtons);
+
+    updateCompareData('remove', contextIds, modelIds, function(compareData) {
+      $uncompareButtons.each(function() {
+        let $button    = $(this);
+        let $wrapper   = $button.parents('.js-uncompare');
+        let $container = $button.parents('.js-compare-container');
+
+        $wrapper.addClass('hidden');
+        $container.find('.js-compare').removeClass('hidden');
+
+        // Hide "compare" button, show "uncompare" button
+        $wrapper.addClass('hidden');
+        $container.find('.js-compare').removeClass('hidden');
+      });
+    });
+  });
+
   // Initialize selection of metabolites
   initMetaboliteSelects($page);
 
@@ -136,4 +177,24 @@ Page('.search-page-experiments', function($page) {
       $bioreplicateContainers.filter(`[data-compartment-id="${compartmentId}"]`).removeClass('hidden');
     }
   }
+
+  function getCompareIds($buttons) {
+    let contextIds = new Set();
+    let modelIds   = new Set();
+
+    $buttons.each(function() {
+      let $button = $(this);
+      let $container = $button.parents('.js-compare-container');
+
+      for (let contextId of getDataIds($container, 'contextIds')) {
+        contextIds.add(contextId);
+      }
+      for (let modelId of getDataIds($container, 'modelIds')) {
+        modelIds.add(modelId);
+      }
+    });
+
+    return [contextIds, modelIds]
+  }
+
 });
