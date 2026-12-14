@@ -1,0 +1,139 @@
+Page('.search-page-experiments', function($page) {
+  // Trigger search automatically
+  $page.on('change', '.js-change-trigger', updateSearch)
+  $page.on('keyup', '.js-keyup-trigger', _.debounce(updateSearch, 200));
+
+  $page.on('click', '.js-load-more', function(e) {
+    e.preventDefault();
+    loadNextPage($(this));
+  });
+
+  // Bioreplicate and compartment dropdowns in each result:
+  $page.on('change', '.js-bioreplicate-select,.js-compartment-select', function() {
+    let $container = $(this).parents('.js-search-result');
+    updateBioreplicateVisibility($container);
+  });
+
+  // Metabolite subform:
+  $page.find('.js-metabolite-filters').each(function() {
+    let $filters = $(this);
+
+    $filters.initClientSideSubform({
+      buildSubform: function(index) {
+        let templateHtml = $filters.find('template.metabolite-filter-form').html();
+        let $metaboliteForm = $("<div />").html(templateHtml).children();
+        return $metaboliteForm;
+      },
+
+      initializeSubform: function($subform) {
+        initMetaboliteSelects($subform);
+      },
+
+      afterRemove: function() {
+        updateSearch()
+      }
+    });
+  });
+
+  // Initialize selection of metabolites
+  initMetaboliteSelects($page);
+
+  // Trigger initial update on page load:
+  setTimeout(updateSearch, 1);
+
+  function updateSearch() {
+    let $searchForm  = $page.find('.js-search-form');
+    let $resultsList = $page.find('.js-results-list');
+
+    let $searchInput = $searchForm.find('input[name=q]');
+    $searchInput.addClass('loading-input');
+
+    $searchForm.ajaxSubmit({
+      success: function(response) {
+        $resultsList.html(response);
+        $searchInput.removeClass('loading-input');
+
+        initTooltips();
+        initCompareButtons($resultsList);
+        showTotalCount($resultsList);
+      }
+    });
+  }
+
+  function loadNextPage($button) {
+    let offset = $page.find('.js-search-result').length;
+    let $searchForm  = $page.find('.js-search-form');
+
+    $button.addClass('loading');
+
+    $searchForm.ajaxSubmit({
+      urlParams: { offset },
+      success: function(response) {
+        $button.replaceWith(response);
+        initTooltips();
+      }
+    });
+  }
+
+  function initMetaboliteSelects($container) {
+    $container.find('.js-single-metabolite-select').each(function() {
+      let $select = $(this);
+
+      $select.select2({
+        theme: 'custom',
+        width: '100%',
+        ajax: {
+          url: '/metabolites/completion/?with-studies=1',
+          dataType: 'json',
+          delay: 100,
+          cache: true,
+        },
+        templateResult: function(state) {
+          let $item = select2Highlighter(state);
+          $item.addClass('smaller');
+          return $item;
+        }
+      });
+
+      $select.trigger('change');
+    });
+  };
+
+  function showTotalCount($container) {
+    let $resultsCount = $page.find('.js-results-count')
+    if ($resultsCount.length == 0) {
+      return;
+    }
+
+    let searchMetadataText = $.trim($container.find('template.js-search-metadata').first().html());
+    if (searchMetadataText == '') {
+      $resultsCount.addClass('hidden');
+      return;
+    }
+
+    let searchMetadata = JSON.parse(searchMetadataText);
+    $resultsCount.find('.js-count').html(searchMetadata.totalCount);
+    $resultsCount.removeClass('hidden');
+  }
+
+  function updateBioreplicateVisibility($searchResult) {
+    let $bioreplicateSelect = $searchResult.find('.js-bioreplicate-select');
+    let bioreplicateId = $bioreplicateSelect.find('option:selected').data('bioreplicateId');
+
+    let $compartmentSelect = $searchResult.find('.js-compartment-select');
+    let compartmentId = $compartmentSelect.find('option:selected').data('compartmentId');
+
+    let $containers = $searchResult.find('.js-bioreplicate-container');
+    $containers.addClass('hidden');
+
+    // Show all containers with this bioreplicate id
+    let $bioreplicateContainers = $containers.filter(`[data-bioreplicate-id="${bioreplicateId}"]`)
+    $bioreplicateContainers.removeClass('hidden');
+
+    // Only if compartments are present, hide the ones that are different from the selected one:
+    if (compartmentId) {
+      $bioreplicateContainers.addClass('hidden');
+      $bioreplicateContainers.filter(`[data-compartment-id="${compartmentId}"]`).removeClass('hidden');
+    }
+  }
+});

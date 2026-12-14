@@ -6,7 +6,7 @@
 {% block title %}: Study search{% endblock %}
 
 {% block content %}
-  <div class="container search-page">
+  <div class="container search-page search-page-studies">
     <div style="font-size: 14px; float: right">
       {{ "searching"|help_link("❓ Help", css_class="white-button small-button") }}
     </div>
@@ -54,7 +54,7 @@
                 autocomplete="off"
                 value="{{ request.args.get('q') or '' }}"
                 placeholder="Text included in the study"
-                class="form-input-full form-input-blue" />
+                class="form-input-full form-input-blue js-keyup-trigger" />
           </label>
 
           <input class="flex-end" type="submit" value="🔍 Search" />
@@ -68,7 +68,7 @@
                 tabindex="2"
                 name="ncbiIds"
                 multiple="multiple"
-                class="strain-select js-strain-select">
+                class="strain-select js-strain-select js-change-trigger">
               {% for taxon in search.fetch_taxa(): %}
                 <option value="{{ taxon.ncbiId }}" selected="selected">{{ taxon.name }} (NCBI:{{ taxon.ncbiId }})</option>
               {% endfor %}
@@ -81,7 +81,7 @@
                 tabindex="3"
                 name="chebiIds"
                 multiple="multiple"
-                class="metabolite-select js-metabolite-select">
+                class="metabolite-select js-metabolite-select js-change-trigger">
               {% for metabolite in search.fetch_metabolites(): %}
                 <option value="{{ metabolite.chebiId }}" selected>{{ metabolite.name }} ({{ metabolite.chebiId }})</option>
               {% endfor %}
@@ -101,7 +101,7 @@
               </span>
             </span>
             {% set selected = search.per_page|string %}
-            <select name="perPage" class="form-input-blue form-input-full js-per-page">
+            <select name="perPage" class="form-input-blue form-input-full js-change-trigger">
               <option {{ "selected" if selected == '10' }}>10</option>
               <option {{ "selected" if selected == '20' }}>20</option>
               <option {{ "selected" if selected == '50' }}>50</option>
@@ -117,7 +117,7 @@
               </span>
             </span>
             {% set selected = search.sort_order|string %}
-            <select name="sort" class="form-input-blue form-input-full js-per-page">
+            <select name="sort" class="form-input-blue form-input-full js-per-page js-change-trigger">
               <option value="publicationDate_desc" {{ "selected" if selected == 'publicationDate_desc' }}>
                 Publication date (newest first)
               </option>
@@ -136,7 +136,7 @@
           <label>
             <span style="white-space: nowrap">Publication type</span>
             {% set selected = search.publication_type %}
-            <select name="publicationType" class="form-input-blue form-input-full js-publication-type">
+            <select name="publicationType" class="form-input-blue form-input-full js-change-trigger">
               <option value="" {{ "selected" if selected == '' }}>
                 All
               </option>
