@@ -119,12 +119,10 @@ class StudySearch:
 
         db_query = db_query.order_by(*order_clauses)
 
-        results = self.db_session.scalars(db_query).all()
-        count   = self.db_session.scalars(db_count_query).one()
+        self.results     = self.db_session.scalars(db_query).all()
+        self.total_count = self.db_session.scalars(db_count_query).one()
 
-        self.total_count = count
-
-        return results
+        return self.results
 
     def fetch_taxa(self):
         return self.db_session.scalars(
@@ -147,7 +145,7 @@ class StudySearch:
         if self.total_count is None:
             return False
 
-        return self.total_count > self.offset + len(self.studies)
+        return self.total_count > self.offset + len(self.results)
 
     def _build_publish_clause(self):
         if self.user and self.user.isAdmin:

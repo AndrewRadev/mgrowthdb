@@ -83,12 +83,10 @@ class ExperimentSearch:
         db_query       = self._apply_metabolite_filters(db_query)
         db_count_query = self._apply_metabolite_filters(db_count_query)
 
-        results = self.db_session.scalars(db_query).all()
-        count   = self.db_session.scalars(db_count_query).one()
+        self.results     = self.db_session.scalars(db_query).all()
+        self.total_count = self.db_session.scalars(db_count_query).one()
 
-        self.total_count = count
-
-        return results
+        return self.results
 
     def filter_experiment_data(self, experiment):
         bioreplicates = []
@@ -147,7 +145,7 @@ class ExperimentSearch:
         if self.total_count is None:
             return False
 
-        return self.total_count > self.offset + len(self.experiments)
+        return self.total_count > self.offset + len(self.results)
 
     def _build_publish_clause(self):
         if self.user and self.user.isAdmin:
