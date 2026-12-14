@@ -38,7 +38,7 @@ class ExperimentSearch:
         self.offset             = offset
         self.sort_order         = sort_order
 
-        self.has_more = False
+        self.total_count = None
         self.has_metabolite_filters = False
 
     def fetch_results(self):
@@ -86,8 +86,7 @@ class ExperimentSearch:
         results = self.db_session.scalars(db_query).all()
         count   = self.db_session.scalars(db_count_query).one()
 
-        if count > self.offset + len(results):
-            self.has_more = True
+        self.total_count = count
 
         return results
 
@@ -138,6 +137,17 @@ class ExperimentSearch:
         }
 
         return [(metabolites_by_id[chebi_id], action) for chebi_id, action in self.metabolite_filters]
+
+    @property
+    def metadata(self):
+        return {'totalCount': self.total_count}
+
+    @property
+    def has_more(self):
+        if self.total_count is None:
+            return False
+
+        return self.total_count > self.offset + len(self.experiments)
 
     def _build_publish_clause(self):
         if self.user and self.user.isAdmin:

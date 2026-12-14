@@ -7,6 +7,10 @@
     </p>
   {% endif %}
 
+  <template class="js-search-metadata">
+    {{ search.metadata|tojson }}
+  </template>
+
   {% for study in studies: %}
     <li class="js-search-result">
       <div class="search-study">

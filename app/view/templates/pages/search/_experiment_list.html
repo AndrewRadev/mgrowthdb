@@ -8,6 +8,10 @@
     </p>
   {% endif %}
 
+  <template class="js-search-metadata">
+    {{ search.metadata|tojson }}
+  </template>
+
   {% for experiment in experiments: %}
     {% set study = experiment.study %}
 

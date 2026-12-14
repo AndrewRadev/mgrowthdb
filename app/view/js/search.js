@@ -163,10 +163,29 @@ Page('.search-page', function($page) {
       success: function(response) {
         $resultsList.html(response);
         $searchInput.removeClass('loading-input');
+
         initTooltips();
         initCompareButtons($resultsList);
+        showTotalCount($resultsList);
       }
     });
+  }
+
+  function showTotalCount($container) {
+    let $resultsCount = $page.find('.js-results-count')
+    if ($resultsCount.length == 0) {
+      return;
+    }
+
+    let searchMetadataText = $.trim($container.find('template.js-search-metadata').first().html());
+    if (searchMetadataText == '') {
+      $resultsCount.addClass('hidden');
+      return;
+    }
+
+    let searchMetadata = JSON.parse(searchMetadataText);
+    $resultsCount.find('.js-count').html(searchMetadata.totalCount);
+    $resultsCount.removeClass('hidden');
   }
 
   function loadNextPage($button) {
