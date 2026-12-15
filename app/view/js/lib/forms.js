@@ -176,7 +176,7 @@ $.fn.initAjaxSubform = function(params) {
           params.afterAdd($newSubform);
 
           // Initialize any new tooltips:
-          initTooltips();
+          initTooltips($newSubform);
         });
       }
     })
@@ -241,7 +241,7 @@ $.fn.initAjaxSubform = function(params) {
           params.initializeSubform($newSubform, subformCount);
 
           // Initialize any new tooltips:
-          initTooltips();
+          initTooltips($newSubform);
 
           setTimeout(function() {
             // Scroll to container:
@@ -290,10 +290,8 @@ $.fn.initAjaxSubform = function(params) {
     }
 
     $subforms.each(function(index) {
-      params.initializeSubform($(this), index);
-
-      // Initialize any new tooltips:
-      initTooltips();
+      let $subform = $(this);
+      params.initializeSubform($subform, index);
     });
   }
 }
@@ -380,6 +378,6 @@ $.fn.initClientSideSubform = function(params) {
     params.afterAdd($newSubform);
 
     // Initialize any new tooltips:
-    initTooltips();
+    initTooltips($newSubform);
   });
 }
