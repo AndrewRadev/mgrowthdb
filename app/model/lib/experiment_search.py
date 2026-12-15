@@ -11,7 +11,9 @@ from app.model.orm import (
     MeasurementContext,
     Metabolite,
     Study,
+    StudyStrain,
     StudyUser,
+    Taxon,
 )
 
 
@@ -24,7 +26,8 @@ class ExperimentSearch:
         cultivation_mode="",
         community_size_op="eq",
         community_size=None,
-        metabolite_filters=[],
+        strain_filters=None,
+        metabolite_filters=None,
         sort_order='uploadDate_desc',
         per_page=10,
         offset=0,
@@ -35,12 +38,14 @@ class ExperimentSearch:
         self.cultivation_mode   = cultivation_mode
         self.community_size_op  = community_size_op
         self.community_size     = community_size
-        self.metabolite_filters = metabolite_filters
+        self.strain_filters     = strain_filters or []
+        self.metabolite_filters = metabolite_filters or []
         self.per_page           = per_page
         self.offset             = offset
         self.sort_order         = sort_order
 
         self.total_count = None
+        self.has_strain_filters = False
         self.has_metabolite_filters = False
 
     def fetch_results(self):
@@ -89,6 +94,9 @@ class ExperimentSearch:
         db_query       = self._apply_subject_type_filter(db_query)
         db_count_query = self._apply_subject_type_filter(db_count_query)
 
+        db_query       = self._apply_strain_filters(db_query)
+        db_count_query = self._apply_strain_filters(db_count_query)
+
         db_query       = self._apply_metabolite_filters(db_query)
         db_count_query = self._apply_metabolite_filters(db_count_query)
 
@@ -102,15 +110,24 @@ class ExperimentSearch:
         compartments = []
 
         chebi_ids = {c for (c, a) in self.metabolite_filters if c is not None}
+        ncbi_ids = {int(n) for n in self.strain_filters}
 
         context_data = []
         for b, c in [(b, c) for b in experiment.bioreplicates for c in experiment.compartments]:
             mcs = []
 
             for mc in b.select_contexts(compartment_id=c.id, subject_types=self.subject_types):
-                if chebi_ids and mc.subjectType == 'metabolite':
+                if mc.subjectType == 'metabolite' and chebi_ids:
                     if mc.subjectExternalId in chebi_ids:
                         mcs.append(mc)
+                elif mc.subjectType == 'strain' and ncbi_ids:
+                    # Note: Annoying performance problem, but not much we can
+                    # do -- we have to check for nested species, genus etc.
+                    taxon = mc.get_subject(self.db_session).taxon
+
+                    if taxon.ncbiId in ncbi_ids: mcs.append(mc)
+                    if taxon.speciesNcbiId in ncbi_ids: mcs.append(mc)
+                    if taxon.genusNcbiId in ncbi_ids: mcs.append(mc)
                 else:
                     mcs.append(mc)
 
@@ -127,6 +144,23 @@ class ExperimentSearch:
             compartments=compartments,
             context_data=context_data,
         )
+
+    def fetch_taxa(self):
+        ncbi_ids = self.strain_filters
+        if not ncbi_ids:
+            return []
+
+        taxa = self.db_session.scalars(
+            sql.select(Taxon)
+            .where(Taxon.ncbiId.in_(ncbi_ids), Taxon.isCanonical)
+        ).all()
+
+        taxa_by_id = {
+            ncbi_id: next(group)
+            for (ncbi_id, group) in itertools.groupby(taxa, lambda c: c.ncbiId)
+        }
+
+        return [taxa_by_id[int(ncbi_id)] for ncbi_id in self.strain_filters]
 
     def fetch_metabolites(self):
         chebi_ids = [c for (c, a) in self.metabolite_filters]
@@ -180,6 +214,33 @@ class ExperimentSearch:
             .where(MeasurementContext.subjectType.in_(self.subject_types))
         )
 
+    def _apply_strain_filters(self, query):
+        active_ncbi_ids = []
+
+        for ncbi_id in self.strain_filters:
+            if ncbi_id is None:
+                continue
+
+            self.has_strain_filters = True
+            active_ncbi_ids.append(int(ncbi_id))
+
+        if not self.has_strain_filters:
+            return query
+
+        return (
+            query
+            .where(Experiment.communityId.in_(
+                sql.select(CommunityStrain.communityId)
+                .join(StudyStrain)
+                .join(Taxon)
+                .where(sql.or_(
+                    Taxon.ncbiId.in_(active_ncbi_ids),
+                    Taxon.speciesNcbiId.in_(active_ncbi_ids),
+                    Taxon.genusNcbiId.in_(active_ncbi_ids),
+                ))
+            ))
+        )
+
     def _apply_metabolite_filters(self, query):
         active_filters = {
             'is present': [],
@@ -189,11 +250,13 @@ class ExperimentSearch:
         active_chebi_ids = []
 
         for chebi_id, action in self.metabolite_filters:
-            if chebi_id is not None:
-                self.has_metabolite_filters = True
-                chebi_id = chebi_id.strip()
-                active_filters[action].append(chebi_id)
-                active_chebi_ids.append(chebi_id)
+            if chebi_id is None:
+                continue
+
+            self.has_metabolite_filters = True
+            chebi_id = chebi_id.strip()
+            active_filters[action].append(chebi_id)
+            active_chebi_ids.append(chebi_id)
 
         or_clauses = []
 

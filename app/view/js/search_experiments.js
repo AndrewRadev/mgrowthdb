@@ -14,6 +14,27 @@ Page('.search-page-experiments', function($page) {
     updateBioreplicateVisibility($container);
   });
 
+  // Strain subform:
+  $page.find('.js-strain-filters').each(function() {
+    let $filters = $(this);
+
+    $filters.initClientSideSubform({
+      buildSubform: function(index) {
+        let templateHtml = $filters.find('template.strain-filter-form').html();
+        let $strainForm = $("<div />").html(templateHtml).children();
+        return $strainForm;
+      },
+
+      initializeSubform: function($subform) {
+        initStrainSelects($subform);
+      },
+
+      afterRemove: function() {
+        updateSearch()
+      }
+    });
+  });
+
   // Metabolite subform:
   $page.find('.js-metabolite-filters').each(function() {
     let $filters = $(this);
@@ -76,7 +97,8 @@ Page('.search-page-experiments', function($page) {
     });
   });
 
-  // Initialize selection of metabolites
+  // Initialize selection dropdowns
+  initStrainSelects($page);
   initMetaboliteSelects($page);
 
   // Trigger initial update on page load:
@@ -118,6 +140,39 @@ Page('.search-page-experiments', function($page) {
       }
     });
   }
+
+  function initStrainSelects($container) {
+    $container.find('.js-single-strain-select').each(function() {
+      let $select = $(this);
+
+      $select.select2({
+        width: '100%',
+        theme: 'custom',
+        ajax: {
+          url: '/taxa/completion/?with-studies=1',
+          dataType: 'json',
+          delay: 150,
+          cache: true,
+          transport: select2TransportWithLoader($select),
+        },
+        templateResult: function(state) {
+          let $item = select2Highlighter(state);
+          $item.addClass('search-ncbi-result');
+
+          let extra = state.extra || {};
+
+          if (extra.rank) {
+            $item.attr('data-rank', extra.rank);
+            $item.append(`<span class="rank">${extra.rank}</span>`)
+          }
+
+          return $item;
+        }
+      });
+
+      $select.trigger('change');
+    });
+  };
 
   function initMetaboliteSelects($container) {
     $container.find('.js-single-metabolite-select').each(function() {

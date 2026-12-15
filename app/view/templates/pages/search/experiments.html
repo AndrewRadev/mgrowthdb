@@ -1,6 +1,7 @@
 {% from 'utils/_form_errors.html' import render_form_errors %}
 {% from 'pages/search/_experiment_list.html' import render_experiment_list %}
 {% from 'pages/search/experiment_search/_metabolite_subform.html' import render_metabolite_subform %}
+{% from 'pages/search/experiment_search/_strain_subform.html' import render_strain_subform %}
 
 {% extends '_layout.html' %}
 
@@ -113,8 +114,30 @@
                 </label>
               </div>
             </fieldset>
+          </div>
 
-            <fieldset class="js-metabolite-filters">
+          <div class="form-row small-input-row">
+            <fieldset class="js-strain-filters flex-1">
+              <legend>Strain filters</legend>
+
+              <div class="metabolite-subform-row full flex-column flex-gap-6 js-subform-list">
+                {% for taxon in search.fetch_taxa(): %}
+                  {{ render_strain_subform(taxon) }}
+                {% endfor %}
+              </div>
+
+              <div class="form-row flex-row">
+                <a href="#" class="white-button small-button flex-row flex-right js-add-trigger js-add-strain-filter-trigger">
+                  <span class="icon icon-add"></span> Add
+                </a>
+              </div>
+
+              <template class="strain-filter-form">
+                {{ render_strain_subform(taxon=None) }}
+              </template>
+            </fieldset>
+
+            <fieldset class="js-metabolite-filters flex-1">
               <legend>Metabolite filters</legend>
 
               <div class="metabolite-subform-row flex-column flex-gap-6 js-subform-list">

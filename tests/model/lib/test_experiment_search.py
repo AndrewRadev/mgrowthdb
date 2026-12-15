@@ -188,11 +188,36 @@ class TestExperimentSearch(DatabaseTest):
         ])
         self.assertEqual(search.fetch_results(), [e2, e1])
 
+    def test_filtering_by_strain(self):
+        s = self.create_study(publishedAt=datetime.now(UTC))
+
+        e1 = self._create_measured_experiment(studyId=s.publicId, subject_types=['strain'])
+        c1 = e1.community
+        ncbi_id_1 = self.create_community_strain(communityId=c1.id).strain.taxon.ncbiId
+
+        e2 = self._create_measured_experiment(studyId=s.publicId, subject_types=['strain'])
+        c2 = e2.community
+        ncbi_id_2 = self.create_community_strain(communityId=c2.id).strain.taxon.ncbiId
+
+        e3 = self._create_measured_experiment(studyId=s.publicId)
+
+        self.db_session.commit()
+
+        search = ExperimentSearch(self.db_session, strain_filters=[ncbi_id_1])
+        self.assertEqual(search.fetch_results(), [e1])
+
+        search = ExperimentSearch(self.db_session, strain_filters=[ncbi_id_2])
+        self.assertEqual(search.fetch_results(), [e2])
+
+        search = ExperimentSearch(self.db_session, strain_filters=[ncbi_id_1, ncbi_id_2])
+        self.assertEqual(search.fetch_results(), [e2, e1])
+
     def _create_measured_experiment(self, subject_types=None, **params):
         subject_types = subject_types or ['bioreplicate', 'strain', 'metabolite']
 
         e = self.create_experiment(**params)
         b = self.create_bioreplicate(experimentId=e.publicId)
+
         for subject_type in subject_types:
             self.create_measurement_context(bioreplicateId=b.id, subjectType=subject_type)
 

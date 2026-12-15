@@ -111,6 +111,7 @@ def experiment_search_page():
         community_size_op=request.args.get('communitySizeOp'),
         community_size=request.args.get('communitySize'),
         subject_types=request.args.getlist('subjectTypes') or [],
+        strain_filters=request.args.getlist('taxon-ncbiId'),
         metabolite_filters=_extract_filters(request.args, ['metabolite-chebiId', 'metabolite-action']),
         sort_order=request.args.get('sort', g.search_sort_order),
         per_page=int(request.args.get('perPage', g.search_items_per_page)),

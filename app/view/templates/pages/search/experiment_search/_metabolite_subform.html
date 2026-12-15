@@ -1,6 +1,6 @@
 {% macro render_metabolite_subform(metabolite=None, action=None): %}
   <div class="form-row flex-row small-input-row js-subform-container">
-    <div style="min-width: 100px;">
+    <div class="flex-2">
       <select
           style="height: 20px;"
           name="metabolite-chebiId"
@@ -11,13 +11,15 @@
       </select>
     </div>
 
-    <select name="metabolite-action" class="form-input-blue form-input-small js-change-trigger">
+    <select
+        name="metabolite-action"
+        class="form-input-blue form-input-small flex-1 js-change-trigger">
       <option {{ "selected" if action == 'is present' }}>is present</option>
       <option {{ "selected" if action == 'increases' }}>increases</option>
       <option {{ "selected" if action == 'decreases' }}>decreases</option>
     </select>
 
-    <a href="#" class="white-button smaller small-button flex-row flex-start js-remove-trigger">
+    <a href="#" class="white-button smaller small-button flex-row flex-center js-remove-trigger">
       <span class="icon icon-remove"></span>
     </a>
   </div>
