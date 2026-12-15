@@ -74,7 +74,7 @@ Page('.search-page-studies', function($page) {
         $resultsList.html(response);
         $searchInput.removeClass('loading-input');
 
-        initTooltips();
+        initTooltips($resultsList);
       }
     });
   }
@@ -88,8 +88,9 @@ Page('.search-page-studies', function($page) {
     $searchForm.ajaxSubmit({
       urlParams: { offset },
       success: function(response) {
-        $button.replaceWith(response);
-        initTooltips();
+        let $response = $(response)
+        $button.replaceWith($response);
+        initTooltips($response);
       }
     });
   }

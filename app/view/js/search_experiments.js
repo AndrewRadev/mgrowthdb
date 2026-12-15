@@ -91,10 +91,12 @@ Page('.search-page-experiments', function($page) {
 
     $searchForm.ajaxSubmit({
       success: function(response) {
-        $resultsList.html(response);
+        let $response = $(response);
+
+        $resultsList.html($response);
         $searchInput.removeClass('loading-input');
 
-        initTooltips();
+        initTooltips($resultsList);
         initCompareButtons($resultsList);
         showTotalCount($resultsList);
       }
@@ -110,8 +112,9 @@ Page('.search-page-experiments', function($page) {
     $searchForm.ajaxSubmit({
       urlParams: { offset },
       success: function(response) {
-        $button.replaceWith(response);
-        initTooltips();
+        let $response = $(response);
+        $button.replaceWith($response);
+        initTooltips($response);
       }
     });
   }
