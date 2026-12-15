@@ -125,6 +125,9 @@ class ExperimentSearch:
                     # do -- we have to check for nested species, genus etc.
                     taxon = mc.get_subject(self.db_session).taxon
 
+                    if taxon is None:
+                        continue
+
                     if taxon.ncbiId in ncbi_ids: mcs.append(mc)
                     if taxon.speciesNcbiId in ncbi_ids: mcs.append(mc)
                     if taxon.genusNcbiId in ncbi_ids: mcs.append(mc)
