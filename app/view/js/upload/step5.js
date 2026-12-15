@@ -91,6 +91,14 @@ Page('.upload-page .step-content.step-5.active', function($step5) {
       });
     },
 
+    beforeSubmit: function() {
+      showAddLoader();
+    },
+
+    afterAdd: function() {
+      hideAddLoader();
+    },
+
     onDuplicate: function($newForm) {
       // Reset names (including for bioreplicates)
       $newForm.find('input[name$="name"]').val('');
@@ -117,6 +125,8 @@ Page('.upload-page .step-content.step-5.active', function($step5) {
         $duplicateButton.addClass('hidden');
         $saveButton.removeClass('hidden');
       }
+
+      hideAddLoader();
     },
   })
 
@@ -138,5 +148,21 @@ Page('.upload-page .step-content.step-5.active', function($step5) {
   if ($step5.find('.js-experiment-container').length == 0) {
     // By default, add one form
     $step5.find('.js-add-experiment').trigger('click');
+  }
+
+  function showAddLoader() {
+    $step5.
+      find('.js-add-experiment').
+      parent('.flex-row').
+      find('.loader-image-container').
+      removeClass('hidden');
+  }
+
+  function hideAddLoader() {
+    $step5.
+      find('.js-add-experiment').
+      parent('.flex-row').
+      find('.loader-image-container').
+      addClass('hidden');
   }
 });

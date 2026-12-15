@@ -8,8 +8,6 @@ function initTooltips($container) {
     targets = '[data-tooltip]';
   }
 
-  console.log(targets)
-
   tippy(targets, {
     content: function(element) {
       return element.getAttribute('data-tooltip');

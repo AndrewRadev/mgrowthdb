@@ -113,6 +113,10 @@ $.fn.initAjaxSubform = function(params) {
     // Triggered before a form is removed, to do any cleanup elsewhere.
     beforeRemove: function($subform) {},
 
+    // Triggered before the AJAX call is triggered, can be used to add loading
+    // indicators.
+    beforeSubmit: function() {},
+
     // Triggered after a new form is added to the DOM, could be used to scroll
     // to the form.
     afterAdd: function($subform) {},
@@ -149,6 +153,8 @@ $.fn.initAjaxSubform = function(params) {
 
     let $addButton = $(e.currentTarget);
     let $form      = $addButton.parents('form');
+
+    params.beforeSubmit();
 
     $form.ajaxSubmit({
       urlParams: params.urlParams,
@@ -199,6 +205,8 @@ $.fn.initAjaxSubform = function(params) {
     // Find the location of the duplicated subform in the list:
     let $currentSubform     = $(e.currentTarget).parents('.js-subform-container').first();
     let currentSubformIndex = $currentSubform.parent().children().index($currentSubform[0]);
+
+    params.beforeSubmit();
 
     $form.ajaxSubmit({
       urlParams: params.urlParams,
