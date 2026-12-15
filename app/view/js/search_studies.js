@@ -78,4 +78,19 @@ Page('.search-page-studies', function($page) {
       }
     });
   }
+
+  function loadNextPage($button) {
+    let offset = $page.find('.js-search-result').length;
+    let $searchForm  = $page.find('.js-search-form');
+
+    $button.addClass('loading');
+
+    $searchForm.ajaxSubmit({
+      urlParams: { offset },
+      success: function(response) {
+        $button.replaceWith(response);
+        initTooltips();
+      }
+    });
+  }
 });

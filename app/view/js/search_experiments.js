@@ -196,5 +196,4 @@ Page('.search-page-experiments', function($page) {
 
     return [contextIds, modelIds]
   }
-
 });
