@@ -16,6 +16,10 @@ from app.model.orm import (
     StudyUser,
     Taxon,
 )
+from app.model.lib.techniques import (
+    TECHNIQUE_SHORT_NAMES,
+    TECHNIQUE_LONG_NAMES,
+)
 
 
 class ExperimentSearch:
@@ -28,6 +32,7 @@ class ExperimentSearch:
         community_size_op="eq",
         community_size=None,
         ph_filter=None,
+        technique_filter=None,
         strain_filters=None,
         metabolite_filters=None,
         sort_order='uploadDate_desc',
@@ -42,6 +47,7 @@ class ExperimentSearch:
         self.community_size_op  = community_size_op
         self.community_size     = community_size
         self.ph_filter          = ph_filter
+        self.technique_filter   = technique_filter or []
         self.strain_filters     = strain_filters or []
         self.metabolite_filters = metabolite_filters or []
         self.per_page           = per_page
@@ -100,6 +106,9 @@ class ExperimentSearch:
         db_query       = self._apply_subject_type_filter(db_query)
         db_count_query = self._apply_subject_type_filter(db_count_query)
 
+        db_query       = self._apply_technique_filter(db_query)
+        db_count_query = self._apply_technique_filter(db_count_query)
+
         db_query       = self._apply_ph_filter(db_query)
         db_count_query = self._apply_ph_filter(db_count_query)
 
@@ -137,9 +146,15 @@ class ExperimentSearch:
                     if taxon is None:
                         continue
 
-                    if taxon.ncbiId in ncbi_ids: mcs.append(mc)
-                    if taxon.speciesNcbiId in ncbi_ids: mcs.append(mc)
-                    if taxon.genusNcbiId in ncbi_ids: mcs.append(mc)
+                    if taxon.ncbiId in ncbi_ids:
+                        mcs.append(mc)
+                    elif taxon.speciesNcbiId in ncbi_ids:
+                        mcs.append(mc)
+                    elif taxon.genusNcbiId in ncbi_ids:
+                        mcs.append(mc)
+                elif self.technique_filter:
+                    if mc.technique.type in self.technique_filter:
+                        mcs.append(mc)
                 else:
                     mcs.append(mc)
 
@@ -173,6 +188,18 @@ class ExperimentSearch:
         }
 
         return [taxa_by_id[int(ncbi_id)] for ncbi_id in self.strain_filters]
+
+    def fetch_techniques(self):
+        techniques = []
+
+        for key in TECHNIQUE_LONG_NAMES:
+            techniques.append((
+                key,
+                TECHNIQUE_SHORT_NAMES[key],
+                TECHNIQUE_LONG_NAMES[key],
+            ))
+
+        return techniques
 
     def fetch_metabolites(self):
         chebi_ids = [c for (c, a) in self.metabolite_filters]
@@ -224,6 +251,19 @@ class ExperimentSearch:
             .join(Bioreplicate)
             .join(MeasurementContext)
             .where(MeasurementContext.subjectType.in_(self.subject_types))
+        )
+
+    def _apply_technique_filter(self, query):
+        if not self.technique_filter:
+            return query
+
+        return (
+            query
+            .where(Bioreplicate.id.in_(
+                sql.select(MeasurementContext.bioreplicateId)
+                .join(MeasurementTechnique)
+                .where(MeasurementTechnique.type.in_(self.technique_filter))
+            ))
         )
 
     def _apply_ph_filter(self, query):

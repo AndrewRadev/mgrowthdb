@@ -98,6 +98,32 @@ Page('.search-page-experiments', function($page) {
   });
 
   // Initialize selection dropdowns
+
+  // Techniques:
+  $page.find('.js-technique-select').each(function() {
+    let $select = $(this);
+
+    $select.select2({
+      multiple: true,
+      width: '100%',
+      theme: 'custom',
+      templateResult: function(state) {
+        let $item = select2Highlighter(state);
+        let $element = $(state.element);
+        let shortName = $element.text();
+        let longName = $element.data('longName');
+
+        if (longName != shortName) {
+          $item.append(`<span class="help smaller inline">${longName}</span>`);
+        }
+
+        return $item;
+      }
+    });
+
+    $select.trigger('change');
+  });
+
   initStrainSelects($page);
   initMetaboliteSelects($page);
 

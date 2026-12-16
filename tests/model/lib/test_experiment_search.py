@@ -214,6 +214,32 @@ class TestExperimentSearch(DatabaseTest):
         search = ExperimentSearch(self.db_session, ph_filter='decreases')
         self.assertEqual(search.fetch_results(), [e2])
 
+    def test_filtering_by_technique(self):
+        s = self.create_study(publishedAt=datetime.now(UTC))
+
+        e1 = self._create_measured_experiment(studyId=s.publicId, subject_types=['bioreplicate'])
+        mc1 = e1.bioreplicates[0].measurementContexts[0]
+        mc1.technique.type = 'fc'
+
+        e2 = self._create_measured_experiment(studyId=s.publicId, subject_types=['bioreplicate'])
+        mc2 = e2.bioreplicates[0].measurementContexts[0]
+        mc2.technique.type = 'od'
+
+        e3 = self._create_measured_experiment(studyId=s.publicId, subject_types=['strain'])
+        mc3 = e3.bioreplicates[0].measurementContexts[0]
+        mc3.technique.type = 'fc'
+
+        self.db_session.commit()
+
+        search = ExperimentSearch(self.db_session, technique_filter=['fc'])
+        self.assertEqual(search.fetch_results(), [e3, e1])
+
+        search = ExperimentSearch(self.db_session, technique_filter=['od'])
+        self.assertEqual(search.fetch_results(), [e2])
+
+        search = ExperimentSearch(self.db_session, technique_filter=['fc', 'od'])
+        self.assertEqual(search.fetch_results(), [e3, e2, e1])
+
     def test_filtering_by_strain(self):
         s = self.create_study(publishedAt=datetime.now(UTC))
 

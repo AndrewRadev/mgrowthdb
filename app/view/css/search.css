@@ -91,6 +91,16 @@
     }
   }
 
+  form.experiment-search-form {
+    .form-row.small-input-row {
+      padding: 0;
+    }
+
+    fieldset {
+      margin: 0;
+    }
+  }
+
   .experiment-search-result {
     margin-bottom: 20px;
 
