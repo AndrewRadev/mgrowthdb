@@ -31,6 +31,7 @@ class ExperimentSearch:
         sort_order='uploadDate_desc',
         per_page=10,
         offset=0,
+        sql_options=None,
     ):
         self.db_session         = db_session
         self.user               = user
@@ -43,6 +44,7 @@ class ExperimentSearch:
         self.per_page           = per_page
         self.offset             = offset
         self.sort_order         = sort_order
+        self.sql_options        = sql_options or ()
 
         self.total_count = None
         self.has_strain_filters = False
@@ -81,6 +83,7 @@ class ExperimentSearch:
             .where(*where_clauses)
             .limit(self.per_page)
             .offset(self.offset)
+            .options(*self.sql_options)
         )
         db_count_query = (
             sql.select(sql.func.count(Experiment.publicId.distinct()))

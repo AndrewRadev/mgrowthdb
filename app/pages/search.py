@@ -16,7 +16,13 @@ import sqlalchemy as sql
 from app.view.forms.search_form import SearchForm, SearchFormClause
 from app.model.lib.search_queries import dynamical_query
 from app.model.orm import (
+    Bioreplicate,
+    Community,
+    Experiment,
+    MeasurementContext,
+    MeasurementTechnique,
     Study,
+    StudyStrain,
     StudyUser,
 )
 from app.model.lib.study_search import StudySearch
@@ -116,6 +122,33 @@ def experiment_search_page():
         sort_order=request.args.get('sort', g.search_sort_order),
         per_page=int(request.args.get('perPage', g.search_items_per_page)),
         offset=int(request.args.get('offset', '0')),
+        sql_options=(
+            # Level 1:
+            sql.orm.selectinload(Experiment.compartments),
+            sql.orm.selectinload(Experiment.community),
+            sql.orm.selectinload(Experiment.bioreplicates),
+            # Level 2:
+            sql.orm.selectinload(Experiment.community, Community.strains),
+            sql.orm.selectinload(Experiment.bioreplicates, Bioreplicate.measurementContexts),
+            # Level 3:
+            sql.orm.selectinload(
+                Experiment.community,
+                Community.strains,
+                StudyStrain.taxon,
+            ),
+            sql.orm.selectinload(
+                Experiment.bioreplicates,
+                Bioreplicate.measurementContexts,
+                MeasurementContext.technique,
+            ),
+            # Level 4:
+            sql.orm.selectinload(
+                Experiment.bioreplicates,
+                Bioreplicate.measurementContexts,
+                MeasurementContext.technique,
+                MeasurementTechnique.studyTechnique,
+            ),
+        ),
     )
 
     experiments = search.fetch_results()
