@@ -152,6 +152,15 @@
                       </li>
                     {% endfor %}
                   </ul>
+
+                  {% set unfiltered_contexts_with_subject = bioreplicate.measurementContexts|selectattr('subjectType', 'equalto', subject_type)|list %}
+                  {% set hidden_item_count = (unfiltered_contexts_with_subject|length) - (contexts_with_subject|length) %}
+
+                  {% if hidden_item_count > 0: %}
+                    <div class="help smaller box margin-top-10">
+                      {{ hidden_item_count|pluralize("more item") }} filtered out
+                    </div>
+                  {% endif %}
                 </div>
               {% endif %}
             {% endfor %}
