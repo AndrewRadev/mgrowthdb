@@ -9,6 +9,7 @@ from app.model.orm import (
     CommunityStrain,
     Experiment,
     MeasurementContext,
+    MeasurementTechnique,
     Metabolite,
     Study,
     StudyStrain,
@@ -26,6 +27,7 @@ class ExperimentSearch:
         cultivation_mode="",
         community_size_op="eq",
         community_size=None,
+        ph_filter=None,
         strain_filters=None,
         metabolite_filters=None,
         sort_order='uploadDate_desc',
@@ -39,6 +41,7 @@ class ExperimentSearch:
         self.cultivation_mode   = cultivation_mode
         self.community_size_op  = community_size_op
         self.community_size     = community_size
+        self.ph_filter          = ph_filter
         self.strain_filters     = strain_filters or []
         self.metabolite_filters = metabolite_filters or []
         self.per_page           = per_page
@@ -96,6 +99,9 @@ class ExperimentSearch:
 
         db_query       = self._apply_subject_type_filter(db_query)
         db_count_query = self._apply_subject_type_filter(db_count_query)
+
+        db_query       = self._apply_ph_filter(db_query)
+        db_count_query = self._apply_ph_filter(db_count_query)
 
         db_query       = self._apply_strain_filters(db_query)
         db_count_query = self._apply_strain_filters(db_count_query)
@@ -220,6 +226,29 @@ class ExperimentSearch:
             .where(MeasurementContext.subjectType.in_(self.subject_types))
         )
 
+    def _apply_ph_filter(self, query):
+        if not self.ph_filter:
+            return query
+
+        ph_clause = ()
+
+        if self.ph_filter == 'increases':
+            ph_clause = (MeasurementContext.valueDelta > 0,)
+        elif self.ph_filter == 'decreases':
+            ph_clause = (MeasurementContext.valueDelta < 0,)
+
+        return (
+            query
+            .where(Bioreplicate.id.in_(
+                sql.select(MeasurementContext.bioreplicateId)
+                .join(MeasurementTechnique)
+                .where(
+                    MeasurementContext.subjectType == 'bioreplicate',
+                    MeasurementTechnique.type == 'ph',
+                    *ph_clause,
+                )
+            ))
+        )
     def _apply_strain_filters(self, query):
         active_ncbi_ids = []
 
@@ -249,7 +278,7 @@ class ExperimentSearch:
 
     def _apply_metabolite_filters(self, query):
         active_filters = {
-            'is present': [],
+            'is measured': [],
             'increases': [],
             'decreases': [],
         }
@@ -279,9 +308,9 @@ class ExperimentSearch:
                 MeasurementContext.subjectExternalId.in_(active_filters['decreases']),
                 MeasurementContext.valueDelta < 0
             ))
-        if active_filters['is present']:
+        if active_filters['is measured']:
             or_clauses.append(
-                MeasurementContext.subjectExternalId.in_(active_filters['is present']),
+                MeasurementContext.subjectExternalId.in_(active_filters['is measured']),
             )
 
         return (

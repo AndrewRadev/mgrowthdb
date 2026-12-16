@@ -114,6 +114,23 @@
                 </label>
               </div>
             </fieldset>
+
+            <fieldset>
+              <legend>Environment properties</legend>
+              <div class="flex-column flex-gap-6">
+                <label>
+                  <span>pH</span>
+                  <select
+                      name="ph-action"
+                      class="form-input-blue form-input-small flex-1 js-change-trigger">
+                    <option></option>
+                    <option {{ "selected" if action == 'is measured' }}>is measured</option>
+                    <option {{ "selected" if action == 'increases' }}>increases</option>
+                    <option {{ "selected" if action == 'decreases' }}>decreases</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
           </div>
 
           <div class="form-row small-input-row">

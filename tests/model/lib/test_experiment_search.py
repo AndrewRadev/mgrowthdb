@@ -176,17 +176,43 @@ class TestExperimentSearch(DatabaseTest):
 
         self.db_session.commit()
 
-        search = ExperimentSearch(self.db_session, metabolite_filters=[(chebi_id_1, 'is present')])
+        search = ExperimentSearch(self.db_session, metabolite_filters=[(chebi_id_1, 'is measured')])
         self.assertEqual(search.fetch_results(), [e1])
 
-        search = ExperimentSearch(self.db_session, metabolite_filters=[(chebi_id_2, 'is present')])
+        search = ExperimentSearch(self.db_session, metabolite_filters=[(chebi_id_2, 'is measured')])
         self.assertEqual(search.fetch_results(), [e2])
 
         search = ExperimentSearch(self.db_session, metabolite_filters=[
-            (chebi_id_1, 'is present'),
-            (chebi_id_2, 'is present'),
+            (chebi_id_1, 'is measured'),
+            (chebi_id_2, 'is measured'),
         ])
         self.assertEqual(search.fetch_results(), [e2, e1])
+
+    def test_filtering_by_ph(self):
+        s = self.create_study(publishedAt=datetime.now(UTC))
+
+        e1 = self._create_measured_experiment(studyId=s.publicId, subject_types=['bioreplicate'])
+        mc1 = e1.bioreplicates[0].measurementContexts[0]
+        mc1.technique.type = 'ph'
+        mc1.valueDelta = 3
+
+        e2 = self._create_measured_experiment(studyId=s.publicId, subject_types=['bioreplicate'])
+        mc2 = e2.bioreplicates[0].measurementContexts[0]
+        mc2.technique.type = 'ph'
+        mc2.valueDelta = -2
+
+        e3 = self._create_measured_experiment(studyId=s.publicId)
+
+        self.db_session.commit()
+
+        search = ExperimentSearch(self.db_session, ph_filter='is measured')
+        self.assertEqual(search.fetch_results(), [e2, e1])
+
+        search = ExperimentSearch(self.db_session, ph_filter='increases')
+        self.assertEqual(search.fetch_results(), [e1])
+
+        search = ExperimentSearch(self.db_session, ph_filter='decreases')
+        self.assertEqual(search.fetch_results(), [e2])
 
     def test_filtering_by_strain(self):
         s = self.create_study(publishedAt=datetime.now(UTC))
