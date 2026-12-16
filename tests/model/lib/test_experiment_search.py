@@ -231,13 +231,13 @@ class TestExperimentSearch(DatabaseTest):
 
         self.db_session.commit()
 
-        search = ExperimentSearch(self.db_session, technique_filter=['fc'])
+        search = ExperimentSearch(self.db_session, technique_types=['fc'])
         self.assertEqual(search.fetch_results(), [e3, e1])
 
-        search = ExperimentSearch(self.db_session, technique_filter=['od'])
+        search = ExperimentSearch(self.db_session, technique_types=['od'])
         self.assertEqual(search.fetch_results(), [e2])
 
-        search = ExperimentSearch(self.db_session, technique_filter=['fc', 'od'])
+        search = ExperimentSearch(self.db_session, technique_types=['fc', 'od'])
         self.assertEqual(search.fetch_results(), [e3, e2, e1])
 
     def test_filtering_by_strain(self):

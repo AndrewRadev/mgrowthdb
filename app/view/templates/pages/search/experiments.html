@@ -86,11 +86,11 @@
               <select
                   multiple="multiple"
                   style="height: 20px;"
-                  name="techniques"
+                  name="techniqueTypes"
                   class="js-technique-select js-change-trigger form-input-small">
                 {% for type, short_name, long_name in search.fetch_techniques(): %}
                   <option
-                      {{ "selected" if type in search.technique_filter else "" }}
+                      {{ "selected" if type in search.technique_types else "" }}
                       value="{{ type }}"
                       data-long-name="{{ long_name }}">
                     {{- short_name -}}

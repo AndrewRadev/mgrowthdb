@@ -32,7 +32,7 @@ class ExperimentSearch:
         community_size_op="eq",
         community_size=None,
         ph_filter=None,
-        technique_filter=None,
+        technique_types=None,
         strain_filters=None,
         metabolite_filters=None,
         sort_order='uploadDate_desc',
@@ -47,7 +47,7 @@ class ExperimentSearch:
         self.community_size_op  = community_size_op
         self.community_size     = community_size
         self.ph_filter          = ph_filter
-        self.technique_filter   = technique_filter or []
+        self.technique_types    = technique_types or []
         self.strain_filters     = strain_filters or []
         self.metabolite_filters = metabolite_filters or []
         self.per_page           = per_page
@@ -138,6 +138,7 @@ class ExperimentSearch:
                 if mc.subjectType == 'metabolite' and chebi_ids:
                     if mc.subjectExternalId in chebi_ids:
                         mcs.append(mc)
+
                 elif mc.subjectType == 'strain' and ncbi_ids:
                     # Note: Annoying performance problem, but not much we can
                     # do -- we have to check for nested species, genus etc.
@@ -146,14 +147,15 @@ class ExperimentSearch:
                     if taxon is None:
                         continue
 
-                    if taxon.ncbiId in ncbi_ids:
+                    if (
+                        taxon.ncbiId in ncbi_ids or
+                        taxon.speciesNcbiId in ncbi_ids or
+                        taxon.genusNcbiId in ncbi_ids
+                    ):
                         mcs.append(mc)
-                    elif taxon.speciesNcbiId in ncbi_ids:
-                        mcs.append(mc)
-                    elif taxon.genusNcbiId in ncbi_ids:
-                        mcs.append(mc)
-                elif self.technique_filter:
-                    if mc.technique.type in self.technique_filter:
+
+                elif self.technique_types:
+                    if mc.technique.type in self.technique_types:
                         mcs.append(mc)
                 else:
                     mcs.append(mc)
@@ -254,7 +256,7 @@ class ExperimentSearch:
         )
 
     def _apply_technique_filter(self, query):
-        if not self.technique_filter:
+        if not self.technique_types:
             return query
 
         return (
@@ -262,7 +264,9 @@ class ExperimentSearch:
             .where(Bioreplicate.id.in_(
                 sql.select(MeasurementContext.bioreplicateId)
                 .join(MeasurementTechnique)
-                .where(MeasurementTechnique.type.in_(self.technique_filter))
+                .where(
+                    MeasurementTechnique.type.in_(self.technique_types)
+                )
             ))
         )
 

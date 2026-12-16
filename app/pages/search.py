@@ -117,7 +117,7 @@ def experiment_search_page():
         community_size_op=request.args.get('communitySizeOp'),
         community_size=request.args.get('communitySize'),
         subject_types=request.args.getlist('subjectTypes') or [],
-        technique_filter=request.args.getlist('techniques') or [],
+        technique_types=request.args.getlist('techniqueTypes') or [],
         ph_filter=request.args.get('ph-action'),
         strain_filters=request.args.getlist('taxon-ncbiId'),
         metabolite_filters=_extract_filters(request.args, ['metabolite-chebiId', 'metabolite-action']),
