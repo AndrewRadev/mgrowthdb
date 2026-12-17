@@ -3,7 +3,7 @@
 
 {% macro render_experiment_results(experiments, search, offset) %}
   {% if experiments|length == 0: %}
-    <p class="help">
+    <p class="help" style="margin-top: 40px;">
       Couldn't find a experiment with these parameters.
     </p>
   {% endif %}
