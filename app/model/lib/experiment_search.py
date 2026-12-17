@@ -261,13 +261,8 @@ class ExperimentSearch:
 
         return (
             query
-            .where(Bioreplicate.id.in_(
-                sql.select(MeasurementContext.bioreplicateId)
-                .join(MeasurementTechnique)
-                .where(
-                    MeasurementTechnique.type.in_(self.technique_types)
-                )
-            ))
+            .join(MeasurementTechnique)
+            .where(MeasurementTechnique.type.in_(self.technique_types))
         )
 
     def _apply_ph_filter(self, query):
