@@ -1,7 +1,7 @@
 {% from 'utils/_action_buttons.html' import render_action_buttons %}
 {% from 'pages/search/_strains_and_metabolites.html' import render_strains_and_metabolites %}
 
-{% macro render_experiment_list(experiments, search, offset) %}
+{% macro render_experiment_results(experiments, search, offset) %}
   {% if experiments|length == 0: %}
     <p class="help">
       Couldn't find a experiment with these parameters.

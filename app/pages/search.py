@@ -52,7 +52,7 @@ def search_index_page():
     )
 
     if is_ajax(request):
-        html = render_template("pages/search/_studies_update.html", **render_params)
+        html = render_template("pages/search/studies/_update.html", **render_params)
     else:
         html = render_template("pages/search/studies.html", **render_params)
 
@@ -162,7 +162,7 @@ def experiment_search_page():
     )
 
     if is_ajax(request):
-        html = render_template("pages/search/_experiments_update.html", **render_params)
+        html = render_template("pages/search/experiments/_update.html", **render_params)
     else:
         html = render_template("pages/search/experiments.html", **render_params)
 

@@ -1,5 +1,7 @@
 {% from 'utils/_form_errors.html' import render_form_errors %}
-{% from 'pages/search/_study_list.html' import render_study_list %}
+{% from 'pages/search/_tabs.html' import render_tabs %}
+{% from 'pages/search/studies/_form.html' import render_study_form %}
+{% from 'pages/search/studies/_results.html' import render_study_results %}
 
 {% extends '_layout.html' %}
 
@@ -17,21 +19,7 @@
     </h1>
 
     <ul class="tabs">
-      <li class="current">
-        <a href="{{ url_for('search_index_page') }}">
-          Study search
-        </a>
-      </li>
-      <li>
-        <a href="{{ url_for('advanced_search_index_page') }}">
-          Advanced study search
-        </a>
-      </li>
-      <li>
-        <a href="{{ url_for('experiment_search_page') }}">
-          Data search (beta)
-        </a>
-      </li>
+      {{ render_tabs(active="studies") }}
     </ul>
 
     <article>
@@ -44,120 +32,13 @@
       <form
           action="{{ url_for('search_index_page') }}"
           class="simple-form margin-top-10 js-search-form">
-        <div class="form-row full">
-          <label class="full">
-            <span>By study title, description, or author name:</span>
-            <input
-                type="text"
-                name="q"
-                tabindex="1"
-                autocomplete="off"
-                value="{{ request.args.get('q') or '' }}"
-                placeholder="Text included in the study"
-                class="form-input-full form-input-blue js-keyup-trigger" />
-          </label>
-
-          <input class="flex-end" type="submit" value="🔍 Search" />
-          <a href="{{ url_for('search_index_page') }}" class="flex-end white-button">🧹 Clear</a>
-        </div>
-
-        <div class="form-row full">
-          <label class="flex-1">
-            <span>By microbial strain:</span>
-            <select
-                tabindex="2"
-                name="ncbiIds"
-                multiple="multiple"
-                class="strain-select js-strain-select js-change-trigger">
-              {% for taxon in search.fetch_taxa(): %}
-                <option value="{{ taxon.ncbiId }}" selected="selected">{{ taxon.name }} (NCBI:{{ taxon.ncbiId }})</option>
-              {% endfor %}
-            </select>
-          </label>
-
-          <label class="flex-1">
-            <span>By metabolite:</span>
-            <select
-                tabindex="3"
-                name="chebiIds"
-                multiple="multiple"
-                class="metabolite-select js-metabolite-select js-change-trigger">
-              {% for metabolite in search.fetch_metabolites(): %}
-                <option value="{{ metabolite.chebiId }}" selected>{{ metabolite.name }} ({{ metabolite.chebiId }})</option>
-              {% endfor %}
-            </select>
-          </label>
-        </div>
-
-        <fieldset class="form-row full small-input-row">
-          <legend>Search settings</legend>
-
-          <label>
-            <span style="white-space: nowrap">
-              Items per page
-              <span
-                class="icon icon-inline icon-small icon-info-gray"
-                data-tooltip="This preference is remembered in your browser">
-              </span>
-            </span>
-            {% set selected = search.per_page|string %}
-            <select name="perPage" class="form-input-blue form-input-full js-change-trigger">
-              <option {{ "selected" if selected == '10' }}>10</option>
-              <option {{ "selected" if selected == '20' }}>20</option>
-              <option {{ "selected" if selected == '50' }}>50</option>
-            </select>
-          </label>
-
-          <label>
-            <span style="white-space: nowrap">
-              Sort order
-              <span
-                class="icon icon-inline icon-small icon-info-gray"
-                data-tooltip="This preference is remembered in your browser">
-              </span>
-            </span>
-            {% set selected = search.sort_order|string %}
-            <select name="sort" class="form-input-blue form-input-full js-per-page js-change-trigger">
-              <option value="publicationDate_desc" {{ "selected" if selected == 'publicationDate_desc' }}>
-                Publication date (newest first)
-              </option>
-              <option value="publicationDate_asc" {{ "selected" if selected == 'publicationDate_asc' }}>
-                Publication date (oldest first)
-              </option>
-              <option value="uploadDate_desc" {{ "selected" if selected == 'uploadDate_desc' }}>
-                Upload date (newest first)
-              </option>
-              <option value="uploadDate_asc" {{ "selected" if selected == 'uploadDate_asc' }}>
-                Upload date (oldest first)
-              </option>
-            </select>
-          </label>
-
-          <label>
-            <span style="white-space: nowrap">Publication type</span>
-            {% set selected = search.publication_type %}
-            <select name="publicationType" class="form-input-blue form-input-full js-change-trigger">
-              <option value="" {{ "selected" if selected == '' }}>
-                All
-              </option>
-              <option value="publication" {{ "selected" if selected == 'publication' }}>
-                📚 Publication
-              </option>
-              <option value="preprint" {{ "selected" if selected == 'preprint' }}>
-                📄 Pre-print
-              </option>
-              <option value="dataset" {{ "selected" if selected == 'dataset' }}>
-                💽 Dataset
-              </option>
-            </select>
-          </label>
-        </fieldset>
+        {{ render_study_form(search) }}
       </form>
 
       <div class="clear"></div>
 
       <ol class="results-list js-results-list">
-        {{ render_study_list(studies, search, offset) }}
+        {{ render_study_results(studies, search, offset) }}
       </ol>
     </article>
   </div>

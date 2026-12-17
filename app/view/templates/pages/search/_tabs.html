@@ -1,0 +1,21 @@
+{% macro render_tabs(active) %}
+
+  <li class="{{ "current" if active == "studies" else "" }}">
+    <a href="{{ url_for('search_index_page') }}">
+      Study search
+    </a>
+  </li>
+
+  <li class="{{ "current" if active == "advanced" else "" }}">
+    <a href="{{ url_for('advanced_search_index_page') }}">
+      Advanced study search
+    </a>
+  </li>
+
+  <li class="{{ "current" if active == "experiments" else "" }}">
+    <a href="{{ url_for('experiment_search_page') }}">
+      Data search (beta)
+    </a>
+  </li>
+
+{% endmacro %}

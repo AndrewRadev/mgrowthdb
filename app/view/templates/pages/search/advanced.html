@@ -1,5 +1,6 @@
 {% from 'utils/_form_errors.html' import render_form_errors %}
-{% from 'pages/search/_advanced_study_list.html' import render_advanced_study_list %}
+{% from 'pages/search/_tabs.html' import render_tabs %}
+{% from 'pages/search/advanced/_results.html' import render_advanced_results %}
 
 {% extends '_layout.html' %}
 
@@ -17,21 +18,7 @@
     </h1>
 
     <ul class="tabs">
-      <li>
-        <a href="{{ url_for('search_index_page') }}">
-          Study search
-        </a>
-      </li>
-      <li class="current">
-        <a href="{{ url_for('advanced_search_index_page') }}">
-          Advanced study search
-        </a>
-      </li>
-      <li>
-        <a href="{{ url_for('experiment_search_page') }}">
-          Data search (beta)
-        </a>
-      </li>
+      {{ render_tabs(active="advanced") }}
     </ul>
 
     <article>
@@ -92,7 +79,7 @@
 
         {% if results: %}
           <ol class="results-list">
-            {{ render_advanced_study_list(results, offset) }}
+            {{ render_advanced_results(results, offset) }}
           </ol>
         {% elif search_submitted: %}
           <p>
