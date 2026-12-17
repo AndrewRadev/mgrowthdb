@@ -120,8 +120,6 @@ Page('.search-page-experiments', function($page) {
         return $item;
       }
     });
-
-    $select.trigger('change');
   });
 
   initStrainSelects($page);
@@ -195,8 +193,6 @@ Page('.search-page-experiments', function($page) {
           return $item;
         }
       });
-
-      $select.trigger('change');
     });
   };
 
@@ -219,8 +215,6 @@ Page('.search-page-experiments', function($page) {
           return $item;
         }
       });
-
-      $select.trigger('change');
     });
   };
 
