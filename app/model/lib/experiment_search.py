@@ -332,6 +332,9 @@ class ExperimentSearch:
             if chebi_id is None:
                 continue
 
+            if action not in active_filters:
+                continue
+
             self.has_metabolite_filters = True
             chebi_id = chebi_id.strip()
             active_filters[action].append(chebi_id)
