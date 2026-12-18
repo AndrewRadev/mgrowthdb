@@ -2,7 +2,7 @@
 Search for studies based on name, used metabolites, microbial strains, and
 other criteria.
 """
-import re
+import io
 import itertools
 
 from flask import (
@@ -10,15 +10,20 @@ from flask import (
     render_template,
     request,
     make_response,
+    send_file,
 )
 import sqlalchemy as sql
+import pandas as pd
 
 from app.view.forms.search_form import SearchForm, SearchFormClause
 from app.model.lib.search_queries import dynamical_query
+from app.model.lib.db import execute_into_df
 from app.model.orm import (
     Bioreplicate,
     Community,
+    Compartment,
     Experiment,
+    Measurement,
     MeasurementContext,
     MeasurementTechnique,
     Study,
@@ -183,6 +188,48 @@ def experiment_search_page():
     response.set_cookie('sort-order', str(search.sort_order))
 
     return response
+
+
+def search_download_csv():
+    context_ids = request.form.getlist('contextId')
+
+    query = (
+        sql.select(
+            MeasurementContext.id.label("ID"),
+            Study.publicId.label("study"),
+            Experiment.publicId.label("experiment"),
+            Bioreplicate.name.label("bioreplicate"),
+            Compartment.name.label("compartment"),
+            Measurement.timeInHours.label("time"),
+            Measurement.value,
+            Measurement.std,
+        )
+        .select_from(Measurement)
+        .join(MeasurementContext)
+        .join(Bioreplicate)
+        .join(Experiment)
+        .join(Compartment)
+        .join(Study)
+        .where(
+            MeasurementContext.id.in_(context_ids),
+            Measurement.value.is_not(None),
+        )
+        .order_by(
+            Study.publicId,
+            Experiment.publicId,
+            MeasurementContext.subjectTypeOrdering,
+            MeasurementContext.subjectName,
+            Measurement.timeInSeconds,
+        )
+    )
+
+    df = execute_into_df(g.db_session, query)
+
+    return send_file(
+        io.BytesIO(df.to_csv(index=False).encode('utf-8')),
+        as_attachment=True,
+        download_name="search_results.csv",
+    )
 
 
 def _extract_filters(multi_dict, keys):

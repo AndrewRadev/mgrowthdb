@@ -56,6 +56,27 @@ Page('.search-page-experiments', function($page) {
     });
   });
 
+  // "Download all" button, create a form and submit it
+  $page.on('click', '.js-download-all', function() {
+    let $button = $(this);
+    let $downloadForm = $('<form>');
+    $downloadForm.attr('method', 'POST');
+    $downloadForm.attr('action', $button.data('url'));
+
+    // Get the ids from the compare buttons:
+    let $compareButtons = $page.find('.js-compare:visible a');
+    let [contextIds, _] = getCompareIds($compareButtons);
+
+    for (let contextId of contextIds) {
+      $downloadForm.append(`<input name="contextId" value="${contextId}" />`)
+    }
+
+    $downloadForm.addClass('hidden');
+    $('body').append($downloadForm);
+    $downloadForm.submit();
+    $downloadForm.remove();
+  });
+
   // "Compare all"/"Uncompare all" buttons:
   $page.on('click', '.js-compare-all', function() {
     let $compareAllButton = $(this);

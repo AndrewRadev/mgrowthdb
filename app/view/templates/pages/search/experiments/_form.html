@@ -223,6 +223,14 @@
   </div>
 
   <div class="form-row">
+    <button
+        type="button"
+        data-url="{{ url_for('search_download_csv') }}"
+        class="green-button small js-download-all">
+      <span class="icon icon-inline icon-small icon-download-white"></span>
+      Download all visible
+    </button>
+
     <button type="button" class="white-button small js-compare-all">
       <span class="icon icon-inline icon-small icon-arrows-diff"></span>
       Compare all visible
