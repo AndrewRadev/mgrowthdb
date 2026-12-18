@@ -58,6 +58,7 @@ Page('.search-page-experiments', function($page) {
 
   // "Compare all"/"Uncompare all" buttons:
   $page.on('click', '.js-compare-all', function() {
+    let $compareAllButton = $(this);
     let $compareButtons = $page.find('.js-compare:visible a');
     let [contextIds, modelIds] = getCompareIds($compareButtons);
 
@@ -74,10 +75,15 @@ Page('.search-page-experiments', function($page) {
         $wrapper.addClass('hidden');
         $container.find('.js-uncompare').removeClass('hidden');
       });
+
+      // Hide this button, show "uncompare all":
+      $compareAllButton.addClass('hidden');
+      $page.find('.js-uncompare-all').removeClass('hidden');
     });
   });
 
   $page.on('click', '.js-uncompare-all', function() {
+    let $uncompareAllButton = $(this);
     let $uncompareButtons = $page.find('.js-uncompare:visible a');
     let [contextIds, modelIds] = getCompareIds($uncompareButtons);
 
@@ -93,6 +99,10 @@ Page('.search-page-experiments', function($page) {
         // Hide "compare" button, show "uncompare" button
         $wrapper.addClass('hidden');
         $container.find('.js-compare').removeClass('hidden');
+
+        // Hide this button, show "compare all":
+        $uncompareAllButton.addClass('hidden');
+        $page.find('.js-compare-all').removeClass('hidden');
       });
     });
   });
