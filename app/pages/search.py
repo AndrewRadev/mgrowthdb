@@ -113,14 +113,26 @@ def experiment_search_page():
     search = ExperimentSearch(
         g.db_session,
         user=g.current_user,
+
+        # Measurement properties:
+        subject_types=request.args.getlist('subjectTypes') or [],
+        technique_types=request.args.getlist('techniqueTypes') or [],
+
+        # Experiment properties:
         cultivation_mode=request.args.get('cultivationMode', ''),
         community_size_op=request.args.get('communitySizeOp'),
         community_size=request.args.get('communitySize'),
-        subject_types=request.args.getlist('subjectTypes') or [],
-        technique_types=request.args.getlist('techniqueTypes') or [],
         ph_filter=request.args.get('ph-action'),
+
+        # Strain filter:
         strain_filters=request.args.getlist('taxon-ncbiId'),
+        filter_other_strains=_get_checkbox_value('filterOtherStrains', default=True),
+
+        # Metabolite filter:
         metabolite_filters=_extract_filters(request.args, ['metabolite-chebiId', 'metabolite-action']),
+        filter_other_metabolites=_get_checkbox_value('filterOtherMetabolites', default=True),
+
+        # Search configuration:
         sort_order=request.args.get('sort', g.search_sort_order),
         per_page=int(request.args.get('perPage', g.search_items_per_page)),
         offset=int(request.args.get('offset', '0')),
@@ -180,3 +192,20 @@ def _extract_filters(multi_dict, keys):
         entries.append(multi_dict.getlist(key))
 
     return list(itertools.zip_longest(*entries))
+
+
+def _get_checkbox_value(name, default):
+    # We expect a checkbox with this name, and a hidden input with an
+    # underscored name:
+    checkbox_value = request.args.get(name)
+    hidden_value = request.args.get(f"_{name}")
+
+    if checkbox_value is None and hidden_value is None:
+        # First request, no values, return the given default
+        return default
+    if checkbox_value is None:
+        # Only hidden input is present, return its value:
+        return hidden_value == 'true'
+    else:
+        # Both inputs have been ticked, return True
+        return True

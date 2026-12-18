@@ -116,6 +116,20 @@
       </div>
 
       <div class="form-row flex-row margin-top-10">
+        <input
+            type="hidden"
+            value="false"
+            name="_filterOtherStrains" />
+        <label>
+          <input
+              type="checkbox"
+              class="js-change-trigger"
+              value="true"
+              {{ "checked" if search.filter_other_strains else "" }}
+              name="filterOtherStrains" />
+          Only show selected strains
+        </label>
+
         <a href="#" class="white-button small-button flex-row flex-right js-add-trigger js-add-strain-filter-trigger">
           <span class="icon icon-add"></span> Add
         </a>
@@ -136,6 +150,20 @@
       </div>
 
       <div class="form-row flex-row margin-top-10">
+        <input
+            type="hidden"
+            value="false"
+            name="_filterOtherMetabolites" />
+        <label>
+          <input
+              type="checkbox"
+              class="js-change-trigger"
+              value="true"
+              {{ "checked" if search.filter_other_metabolites else "" }}
+              name="filterOtherMetabolites" />
+          Only show selected metabolites
+        </label>
+
         <a href="#" class="white-button small-button flex-row flex-right js-add-trigger js-add-metabolite-filter-trigger">
           <span class="icon icon-add"></span> Add
         </a>
@@ -144,6 +172,53 @@
       <template class="metabolite-filter-form">
         {{ render_metabolite_subform(metabolite=None, action=None) }}
       </template>
+    </fieldset>
+  </div>
+
+  <div class="form-row small-input-row">
+    <fieldset class="flex-1 flex-row flex-gap-10 small-input-row">
+      <legend>Search settings</legend>
+
+      <label>
+        <span style="white-space: nowrap">
+          Items per page
+          <span
+              class="icon icon-inline icon-small icon-info-gray"
+              data-tooltip="This preference is remembered in your browser">
+          </span>
+        </span>
+        {% set selected = search.per_page|string %}
+        <select name="perPage" class="form-input-blue form-input-full js-change-trigger">
+          <option {{ "selected" if selected == '10' }}>10</option>
+          <option {{ "selected" if selected == '20' }}>20</option>
+          <option {{ "selected" if selected == '50' }}>50</option>
+        </select>
+      </label>
+
+      <label>
+        <span style="white-space: nowrap">
+          Sort order
+          <span
+              class="icon icon-inline icon-small icon-info-gray"
+              data-tooltip="This preference is remembered in your browser">
+          </span>
+        </span>
+        {% set selected = search.sort_order|string %}
+        <select name="sort" class="form-input-blue form-input-full js-per-page js-change-trigger">
+          <option value="publicationDate_desc" {{ "selected" if selected == 'publicationDate_desc' }}>
+          Publication date (newest first)
+          </option>
+          <option value="publicationDate_asc" {{ "selected" if selected == 'publicationDate_asc' }}>
+          Publication date (oldest first)
+          </option>
+          <option value="uploadDate_desc" {{ "selected" if selected == 'uploadDate_desc' }}>
+          Upload date (newest first)
+          </option>
+          <option value="uploadDate_asc" {{ "selected" if selected == 'uploadDate_asc' }}>
+          Upload date (oldest first)
+          </option>
+        </select>
+      </label>
     </fieldset>
   </div>
 

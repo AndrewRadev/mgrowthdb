@@ -27,45 +27,63 @@ class ExperimentSearch:
         self,
         db_session,
         user=None,
+
+        # Measurement properties:
         subject_types=None,
+        technique_types=None,
+
+        # Experiment properties:
         cultivation_mode="",
         community_size_op="eq",
         community_size=None,
         ph_filter=None,
-        technique_types=None,
+
+        # Strain filter:
         strain_filters=None,
+        filter_other_strains=True,
+
+        # Metabolite filter:
         metabolite_filters=None,
+        filter_other_metabolites=True,
+
+        # Search configuration:
         sort_order='uploadDate_desc',
         per_page=10,
         offset=0,
         sql_options=None,
     ):
-        self.db_session         = db_session
-        self.user               = user
-        self.subject_types      = subject_types or ['bioreplicate', 'strain', 'metabolite']
-        self.cultivation_mode   = cultivation_mode
-        self.community_size_op  = community_size_op
-        self.community_size     = community_size
-        self.ph_filter          = ph_filter
-        self.technique_types    = technique_types or []
-        self.strain_filters     = strain_filters or []
-        self.metabolite_filters = metabolite_filters or []
-        self.per_page           = per_page
-        self.offset             = offset
-        self.sort_order         = sort_order
-        self.sql_options        = sql_options or ()
+        self.db_session = db_session
+        self.user       = user
 
-        self.total_count = None
-        self.has_strain_filters = False
+        self.subject_types   = subject_types or ['bioreplicate', 'strain', 'metabolite']
+        self.technique_types = technique_types or []
+
+        self.cultivation_mode  = cultivation_mode
+        self.community_size_op = community_size_op
+        self.community_size    = community_size
+        self.ph_filter         = ph_filter
+
+        self.strain_filters           = strain_filters or []
+        self.filter_other_strains     = filter_other_strains
+        self.metabolite_filters       = metabolite_filters or []
+        self.filter_other_metabolites = filter_other_metabolites
+
+        self.per_page    = per_page
+        self.offset      = offset
+        self.sort_order  = sort_order
+        self.sql_options = sql_options or ()
+
+        self.total_count            = None
+        self.has_strain_filters     = False
         self.has_metabolite_filters = False
 
     def fetch_results(self):
         where_clauses = [self._build_publish_clause()]
 
         if self.sort_order == 'publicationDate_asc':
-            order_clauses = [Study.publicationDate.asc()]
+            order_clauses = [Study.publicationDate.asc(), Experiment.publicId.asc()]
         elif self.sort_order == 'publicationDate_desc':
-            order_clauses = [Study.publicationDate.desc()]
+            order_clauses = [Study.publicationDate.desc(), Experiment.publicId.asc()]
         elif self.sort_order == 'uploadDate_asc':
             order_clauses = [Experiment.publicId.asc()]
         else:
@@ -136,23 +154,30 @@ class ExperimentSearch:
 
             for mc in b.select_contexts(compartment_id=c.id, subject_types=self.subject_types):
                 if mc.subjectType == 'metabolite' and chebi_ids:
-                    if mc.subjectExternalId in chebi_ids:
+                    if not self.filter_other_metabolites:
+                        # We add it regardless of filtering:
+                        mcs.append(mc)
+                    elif mc.subjectExternalId in chebi_ids:
                         mcs.append(mc)
 
                 elif mc.subjectType == 'strain' and ncbi_ids:
-                    # Note: Annoying performance problem, but not much we can
-                    # do -- we have to check for nested species, genus etc.
-                    taxon = mc.get_subject(self.db_session).taxon
-
-                    if taxon is None:
-                        continue
-
-                    if (
-                        taxon.ncbiId in ncbi_ids or
-                        taxon.speciesNcbiId in ncbi_ids or
-                        taxon.genusNcbiId in ncbi_ids
-                    ):
+                    if not self.filter_other_strains:
+                        # We add it regardless of filtering:
                         mcs.append(mc)
+                    elif ncbi_ids:
+                        # Note: Annoying performance problem, but not much we can
+                        # do -- we have to check for nested species, genus etc.
+                        taxon = mc.get_subject(self.db_session).taxon
+
+                        if taxon is None:
+                            continue
+
+                        if (
+                            taxon.ncbiId in ncbi_ids or
+                            taxon.speciesNcbiId in ncbi_ids or
+                            taxon.genusNcbiId in ncbi_ids
+                        ):
+                            mcs.append(mc)
 
                 elif self.technique_types:
                     if mc.technique.type in self.technique_types:

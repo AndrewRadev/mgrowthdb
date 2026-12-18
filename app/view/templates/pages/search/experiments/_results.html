@@ -68,6 +68,7 @@
               {% else: %}
                 {{ compartment.mediumName }}
               {% endif %}
+              <br>
             {% endif %}
           {% endfor %}
         </div>
@@ -164,7 +165,7 @@
 
                   {% if hidden_item_count > 0: %}
                     <div class="help smaller box margin-top-10">
-                      {{ hidden_item_count|pluralize("more item") }} filtered out
+                      {{ hidden_item_count|pluralize("hidden measurement") }}
                     </div>
                   {% endif %}
                 </div>

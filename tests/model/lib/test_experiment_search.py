@@ -98,7 +98,6 @@ class TestExperimentSearch(DatabaseTest):
 
     def test_extracting_data_based_on_filters(self):
         s = self.create_study(publishedAt=datetime.now(UTC))
-
         e = self.create_experiment(studyId=s.publicId)
 
         c1 = self.create_compartment(studyId=s.publicId)
