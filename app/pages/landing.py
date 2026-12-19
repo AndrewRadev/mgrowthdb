@@ -110,19 +110,19 @@ def landing_id_redirect(uuid):
         uuid = uuid.removeprefix('mgrowthdb:')
 
     if uuid.startswith('p'):
-        numeric_id = int(uuid.removeprefix('p'))
+        numeric_id = int(uuid.removeprefix('pmgdb').removeprefix('p'))
         project_public_id = f"PMGDB{numeric_id:06d}"
 
         return redirect(url_for('project_show_page', publicId=project_public_id), 301)
 
     elif uuid.startswith('s'):
-        numeric_id = int(uuid.removeprefix('s'))
+        numeric_id = int(uuid.removeprefix('smgdb').removeprefix('s'))
         study_public_id = f"SMGDB{numeric_id:08d}"
 
         return redirect(url_for('study_show_page', publicId=study_public_id), 301)
 
     elif uuid.startswith('e'):
-        numeric_id = int(uuid.removeprefix('e'))
+        numeric_id = int(uuid.removeprefix('emgdb').removeprefix('e'))
         experiment_public_id = f"EMGDB{numeric_id:09d}"
 
         return redirect(url_for('experiment_show_page', publicId=experiment_public_id), 301)

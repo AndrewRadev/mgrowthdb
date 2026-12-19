@@ -11,7 +11,7 @@ class TestLanding(PageTest):
         e5678 = self.create_experiment(publicId="EMGDB000005678")
 
         # Request study directly
-        for path in ['/id/s123/', '/id/S123/', '/id/S0000123/']:
+        for path in ['/id/s123/', '/id/S123/', '/id/S0000123/', '/id/SMGDB00000123/']:
             response = self.client.get(path)
             self.assertEqual(response.location, '//localhost/study/SMGDB00000123/')
 
@@ -25,12 +25,12 @@ class TestLanding(PageTest):
             self.assertEqual(response.location, '//localhost/study/SMGDB00000123/')
 
         # Find projects:
-        for path in ['/id/p2/', '/id/p0002/', '/id/mgdb:P0002/']:
+        for path in ['/id/p2/', '/id/p0002/', '/id/mgdb:P0002/', '/id/PMGDB000002/']:
             response = self.client.get(path)
             self.assertEqual(response.location, '//localhost/project/PMGDB000002/')
 
         # Find experiments:
-        for path in ['/id/e5678/', '/id/mgrowthdb:E5678/']:
+        for path in ['/id/e5678/', '/id/mgrowthdb:E5678/', '/id/EMGDB000005678/']:
             response = self.client.get(path)
             self.assertEqual(response.location, '//localhost/experiment/EMGDB000005678/')
 
