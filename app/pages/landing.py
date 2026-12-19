@@ -9,8 +9,11 @@ from flask import (
     g,
     render_template,
     current_app,
+    redirect,
+    url_for,
 )
 import sqlalchemy as sql
+from werkzeug.exceptions import NotFound
 
 from app.model.orm import (
     DemoProject,
@@ -95,3 +98,34 @@ def landing_demo_projects_page():
     ).all()
 
     return render_template("pages/static/demo_projects.html", demo_projects=demo_projects)
+
+
+def landing_id_redirect(uuid):
+    uuid = uuid.lower()
+
+    # Remove namespace if present:
+    if uuid.startswith('mgdb:'):
+        uuid = uuid.removeprefix('mgdb:')
+    elif uuid.startswith('mgrowthdb:'):
+        uuid = uuid.removeprefix('mgrowthdb:')
+
+    if uuid.startswith('p'):
+        numeric_id = int(uuid.removeprefix('p'))
+        project_public_id = f"PMGDB{numeric_id:06d}"
+
+        return redirect(url_for('project_show_page', publicId=project_public_id), 301)
+
+    elif uuid.startswith('s'):
+        numeric_id = int(uuid.removeprefix('s'))
+        study_public_id = f"SMGDB{numeric_id:08d}"
+
+        return redirect(url_for('study_show_page', publicId=study_public_id), 301)
+
+    elif uuid.startswith('e'):
+        numeric_id = int(uuid.removeprefix('e'))
+        experiment_public_id = f"EMGDB{numeric_id:09d}"
+
+        return redirect(url_for('experiment_show_page', publicId=experiment_public_id), 301)
+
+    else:
+        raise NotFound()
