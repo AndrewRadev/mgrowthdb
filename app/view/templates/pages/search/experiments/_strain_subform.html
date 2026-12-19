@@ -1,0 +1,18 @@
+{% macro render_strain_subform(taxon=None): %}
+  <div class="form-row flex-row small-input-row js-subform-container">
+    <div class="full">
+      <select
+          style="height: 20px;"
+          name="taxon-ncbiId"
+          class="single-strain-select js-single-strain-select js-change-trigger form-input-small">
+        {% if taxon: %}
+          <option value="{{ taxon.ncbiId }}" selected>{{ taxon.name }} (NCBI:{{ taxon.ncbiId }})</option>
+        {% endif %}
+      </select>
+    </div>
+
+    <a href="#" class="white-button smaller small-button flex-row flex-center js-remove-trigger">
+      <span class="icon icon-remove"></span>
+    </a>
+  </div>
+{% endmacro %}

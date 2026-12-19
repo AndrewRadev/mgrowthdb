@@ -38,7 +38,7 @@ class StudySearch:
         self.publication_type = publication_type
 
         self.query_words = []
-        self.has_more = False
+        self.total_count = None
 
     def fetch_results(self):
         publish_clause          = self._build_publish_clause()
@@ -119,13 +119,10 @@ class StudySearch:
 
         db_query = db_query.order_by(*order_clauses)
 
-        results = self.db_session.scalars(db_query).all()
-        count   = self.db_session.scalars(db_count_query).one()
+        self.results     = self.db_session.scalars(db_query).all()
+        self.total_count = self.db_session.scalars(db_count_query).one()
 
-        if count > self.offset + len(results):
-            self.has_more = True
-
-        return results
+        return self.results
 
     def fetch_taxa(self):
         return self.db_session.scalars(
@@ -138,6 +135,17 @@ class StudySearch:
             sql.select(Metabolite)
             .where(Metabolite.chebiId.in_(self.chebiIds))
         ).all()
+
+    @property
+    def metadata(self):
+        return {'totalCount': self.total_count}
+
+    @property
+    def has_more(self):
+        if self.total_count is None:
+            return False
+
+        return self.total_count > self.offset + len(self.results)
 
     def _build_publish_clause(self):
         if self.user and self.user.isAdmin:

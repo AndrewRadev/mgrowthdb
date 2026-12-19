@@ -2,13 +2,19 @@
   {% if data and name in data: %}
     <div class="form-row">
       <label class="full">
-        <span data-tooltip="{{ description }}">
+        <span>
           {% if show_units and units != '': %}
             {{ name }} ({{ units }}):
           {% else: %}
             {{ name }}:
           {% endif %}
         </span>
+
+        <span
+            class="icon icon-small icon-inline icon-info"
+            data-tooltip="{{ description }}">
+        </span>
+
         <input
             type="text"
             name="param-{{ name }}"

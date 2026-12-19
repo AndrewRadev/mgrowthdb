@@ -401,9 +401,12 @@ def _save_experiments(db_session, submission_form, study):
             experiment = Experiment(publicId=Experiment.generate_public_id(db_session))
             experiment_data['publicId'] = experiment.publicId
 
+        community = communities_by_name[community_name]
+
         experiment.update(
             **Experiment.filter_keys(experiment_params),
-            community=communities_by_name[community_name],
+            community=community,
+            communitySize=len(communities_by_name[community_name].communityStrains)
         )
         db_session.add(experiment)
 

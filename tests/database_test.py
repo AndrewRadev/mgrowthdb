@@ -154,13 +154,17 @@ class DatabaseTest(unittest.TestCase):
         return self._create_orm_record(ExperimentCompartment, params)
 
     def create_experiment(self, **params):
-        study_id = self._get_or_create_dependency(params, 'studyId', ('study', 'publicId'))
+        study_id     = self._get_or_create_dependency(params, 'studyId', ('study', 'publicId'))
+        community_id = self._get_or_create_dependency(params, 'communityId', ('community', 'id'))
+
         public_id = Experiment.generate_public_id(self.db_session)
 
         params = {
-            'studyId': study_id,
-            'name':    f"Experiment {public_id}",
-            'publicId': public_id,
+            'studyId':       study_id,
+            'name':          f"Experiment {public_id}",
+            'publicId':      public_id,
+            'communityId':   community_id,
+            'communitySize': 1,
             **params,
         }
 
@@ -259,13 +263,21 @@ class DatabaseTest(unittest.TestCase):
 
         subject_id = self._get_or_create_dependency(params, 'subjectId', ('bioreplicate', 'id'))
 
+        if params.get('subjectType') == 'strain':
+            ext_id = f"NCBI:{subject_id}"
+        elif params.get('subjectType') == 'metabolite':
+            ext_id = f"CHEBI:{subject_id}"
+        else:
+            ext_id = None
+
         params = {
-            'studyId':        study_id,
-            'bioreplicateId': bioreplicate_id,
-            'compartmentId':  compartment_id,
-            'techniqueId':    technique_id,
-            'subjectType':    'bioreplicate',
-            'subjectId':      subject_id,
+            'studyId':           study_id,
+            'bioreplicateId':    bioreplicate_id,
+            'compartmentId':     compartment_id,
+            'techniqueId':       technique_id,
+            'subjectType':       'bioreplicate',
+            'subjectId':         subject_id,
+            'subjectExternalId': ext_id,
             **params,
         }
 

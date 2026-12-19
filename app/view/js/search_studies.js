@@ -1,4 +1,16 @@
-Page('.search-page', function($page) {
+Page('.search-page-studies', function($page) {
+  // Trigger search automatically
+  $page.on('change', '.js-change-trigger', updateSearch)
+  $page.on('keyup', '.js-keyup-trigger', _.debounce(updateSearch, 200));
+
+  $page.on('click', '.js-load-more', function(e) {
+    e.preventDefault();
+    loadNextPage($(this));
+  });
+
+  // Trigger initial update on page load:
+  setTimeout(updateSearch, 1);
+
   // Initialize selection of strains
   let $strainSelect = $page.find('.js-strain-select');
   $strainSelect.select2({
@@ -40,58 +52,14 @@ Page('.search-page', function($page) {
         delay: 100,
         cache: true,
       },
-      templateResult: select2Highlighter,
       templateResult: function(state) {
         let $item = select2Highlighter(state);
-        $item.addClass('search-metabolite-result');
+        $item.addClass('small');
         return $item;
       }
     });
 
     $select.trigger('change');
-  });
-
-  // Trigger search automatically
-  $page.on('keyup', 'input[name=q]', _.debounce(updateSearch, 200));
-  $page.on('change', '.js-strain-select,.js-metabolite-select', updateSearch)
-  $page.on('change', '.js-per-page', updateSearch)
-  $page.on('change', '.js-publication-type', updateSearch)
-
-  // Make sure the "advanced search" checkbox reflects the current state of the
-  // form:
-  let $checkbox = $page.find('#advanced-search-input');
-  let $inputs = $checkbox.parents('.form-row').nextAll('.form-row.clause');
-  if ($inputs.length == 0) {
-    $checkbox.prop('checked', false);
-  } else {
-    $checkbox.prop('checked', true);
-  }
-
-  // Trigger initial update on page load:
-  setTimeout(updateSearch, 1);
-
-  $page.on('click', '.js-load-more', function(e) {
-    e.preventDefault();
-    loadNextPage($(this));
-  });
-
-  /*
-   * Advanced search:
-   */
-
-  $page.on('click', '.js-add-clause', function(e) {
-    e.preventDefault();
-
-    $button = $(e.currentTarget);
-    let new_clause = buildNewClause();
-    $button.parents('.form-row').before(new_clause);
-  });
-
-  $page.on('click', '.js-remove-clause', function(e) {
-    e.preventDefault();
-
-    $clause = $(e.currentTarget).parents('.form-row.clause');
-    $clause.remove();
   });
 
   function updateSearch() {
@@ -105,7 +73,8 @@ Page('.search-page', function($page) {
       success: function(response) {
         $resultsList.html(response);
         $searchInput.removeClass('loading-input');
-        initTooltips();
+
+        initTooltips($resultsList);
       }
     });
   }
@@ -119,20 +88,10 @@ Page('.search-page', function($page) {
     $searchForm.ajaxSubmit({
       urlParams: { offset },
       success: function(response) {
-        $button.replaceWith(response);
-        initTooltips();
+        let $response = $(response)
+        $button.replaceWith($response);
+        initTooltips($response);
       }
     });
-  }
-
-  function buildNewClause() {
-    let template_clause = $page.find('#form-clause-template').html();
-
-    // We need to prepend all names and ids with "clause-N" for uniqueness:
-    let clause_index = $page.find('.form-row.clause').length;
-    template_clause = template_clause.replaceAll('name="', `name="clauses-${clause_index}-`);
-    template_clause = template_clause.replaceAll('id="', `id="clauses-${clause_index}-`);
-
-    return template_clause;
   }
 });

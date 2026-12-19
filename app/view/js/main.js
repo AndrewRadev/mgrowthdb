@@ -110,7 +110,9 @@ $(document).ready(function() {
   });
 
   // Initialize tippy popups:
-  initTooltips();
+  setTimeout(function() {
+    initTooltips();
+  }, 1);
 
   // On click, smooth-scroll to the location:
   $(document).on('click', '.js-smooth-scroll', function(e) {

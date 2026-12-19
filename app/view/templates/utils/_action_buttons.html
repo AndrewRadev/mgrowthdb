@@ -1,0 +1,86 @@
+{% macro render_action_buttons(bioreplicate, context_ids=[], model_id=None, position='left') %}
+  {% set experiment = bioreplicate.experiment %}
+  {% set study = experiment.study %}
+
+  {% if position == 'left': %}
+    {% set margin_css = 'margin-right: 6px;' %}
+  {% else: %}
+    {% set margin_css = 'margin-left: 6px;' %}
+  {% endif %}
+
+  <div class="button-group" style="display: inline-block; {{ margin_css }}">
+    <span
+        class="js-compare-container"
+        {% if model_id is not none: %}
+          data-model-ids="{{ model_id }}"
+        {% endif %}
+        data-context-ids="{{ context_ids|join(',') }}">
+      <span class="js-compare">
+        <a
+            href="#"
+            class="white-button small-button"
+            style="vertical-align: bottom"
+            data-tooltip="Compare">
+          <span class="flex-row icon icon-arrows-diff"></span>
+        </a>
+      </span>
+
+      <span class="js-uncompare uncompare hidden">
+        <a
+            href="#"
+            class="white-button small-button"
+            style="vertical-align: bottom"
+            data-tooltip="Comparing, click to remove from comparison">
+          <span class="flex-row icon icon-arrows-left-right"></span>
+        </a>
+      </span>
+    </span>
+
+    {% set visualize_url = url_for(
+      'study_visualize_page',
+      publicId=study.publicId,
+      selectedExperimentId=experiment.publicId,
+      l=context_ids|join(','),
+      lm=model_id,
+    ) %}
+
+    <a
+        href="{{ visualize_url }}"
+        class="white-button small-button"
+        style="vertical-align: bottom"
+        data-tooltip="Visualize">
+      <span class="flex-row icon icon-chart"></span>
+    </a>
+
+    {% if model_id: %}
+      <a
+          href="{{ url_for('model_prediction_csv', id=model_id) }}"
+          class="white-button small-button"
+          download="model_predictions_{{ model_id }}.csv"
+          data-tooltip="Download model predictions">
+        <span class="flex-row icon icon-download-black"></span>
+      </a>
+    {% elif context_ids|length == 1: %}
+      {# Only one context, link to it #}
+      <a
+          href="{{ url_for('measurement_context_csv', id=context_ids[0], withLabel=1) }}"
+          class="white-button small-button"
+          style="vertical-align: bottom"
+          download="measurement_context_{{ context_ids[0] }}.csv"
+          data-tooltip="Download data">
+        <span class="flex-row icon icon-download-black"></span>
+      </a>
+    {% else: %}
+      {# More than one context, link to the bioreplicate: #}
+      <a
+          href="{{ url_for('bioreplicate_csv', id=bioreplicate.id) }}"
+          class="white-button small-button"
+          style="vertical-align: top"
+          download="bioreplicate_{{ bioreplicate.id }}.csv"
+          data-tooltip="Download data">
+        <span class="flex-row icon icon-download-black"></span>
+      </a>
+    {% endif %}
+  </div>
+
+{% endmacro %}
