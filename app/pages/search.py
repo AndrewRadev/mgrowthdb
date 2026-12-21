@@ -270,5 +270,5 @@ def _get_checkbox_value(name, default):
         # Only hidden input is present, return its value:
         return hidden_value == 'true'
     else:
-        # Both inputs have been ticked, return True
+        # Both inputs are present, so checkbox been ticked
         return True
