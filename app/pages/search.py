@@ -233,6 +233,15 @@ def search_download_csv():
 
 
 def _extract_filters(multi_dict, keys):
+    """
+    A helper that takes entries in the multi dict with the same name and zips
+    them together into tuples so they can be iterated together.
+
+    Example:
+    - Input: ?value=1value_label=foo&value=2&value_label=bar
+    - Invocation: _extract_filters(request.args, ['value', 'value_label'])
+    - Output: [('1', 'foo'), ('2', 'bar')]
+    """
     entries = []
 
     for key in keys:
@@ -242,6 +251,13 @@ def _extract_filters(multi_dict, keys):
 
 
 def _get_checkbox_value(name, default):
+    """
+    A helper that gives us the value of a checkbox, while looking for a hidden
+    input with an underscored name in case the checkbox is missing. This solves
+    the problem that when a checkbox is unchecked, nothing is submitted, so
+    it's impossible to apply a different "default" value and a "missing" value.
+    """
+
     # We expect a checkbox with this name, and a hidden input with an
     # underscored name:
     checkbox_value = request.args.get(name)
