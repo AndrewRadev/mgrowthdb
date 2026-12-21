@@ -23,6 +23,14 @@ from app.model.lib.techniques import (
 
 
 class ExperimentSearch:
+    """
+    A class that fetches `Experiment` records filtered by the given parameters.
+
+    The different fields are used to build up SQL queries to fetch the right
+    experiments, whose data is then expected to be further filtered by the
+    `filter_experiment_data` method. The results are paginated.
+    """
+
     def __init__(
         self,
         db_session,
@@ -78,6 +86,8 @@ class ExperimentSearch:
         self.has_metabolite_filters = False
 
     def fetch_results(self):
+        "Build up SQL queries to fetch experiments and their total count"
+
         where_clauses = [self._build_publish_clause()]
 
         if self.sort_order == 'publicationDate_asc':
@@ -142,6 +152,13 @@ class ExperimentSearch:
         return self.results
 
     def filter_experiment_data(self, experiment):
+        """
+        Filter data from individual experiment records based on the given
+        parameters. An object is built up with information necessary for the
+        template code to determine what to show and what to hide from each
+        experiment's measurement contexts.
+        """
+
         bioreplicates = []
         compartments = []
 
@@ -149,7 +166,13 @@ class ExperimentSearch:
         ncbi_ids = {int(n) for n in self.strain_filters}
 
         context_data = []
-        for b, c in [(b, c) for b in experiment.bioreplicates for c in experiment.compartments]:
+        bioreplicate_compartment_pairs = [
+            (b, c)
+            for b in experiment.bioreplicates
+            for c in experiment.compartments
+        ]
+
+        for b, c in bioreplicate_compartment_pairs:
             mcs = []
 
             for mc in b.select_contexts(compartment_id=c.id, subject_types=self.subject_types):
@@ -164,7 +187,7 @@ class ExperimentSearch:
                     if not self.filter_other_strains:
                         # We add it regardless of filtering:
                         mcs.append(mc)
-                    elif ncbi_ids:
+                    else:
                         # Note: Annoying performance problem, but not much we can
                         # do -- we have to check for nested species, genus etc.
                         taxon = mc.get_subject(self.db_session).taxon
@@ -200,6 +223,8 @@ class ExperimentSearch:
         )
 
     def fetch_taxa(self):
+        "Fetch the selected taxa from the database to show in the form filters"
+
         ncbi_ids = self.strain_filters
         if not ncbi_ids:
             return []
@@ -217,6 +242,8 @@ class ExperimentSearch:
         return [taxa_by_id[int(ncbi_id)] for ncbi_id in self.strain_filters]
 
     def fetch_techniques(self):
+        "Get technique names to show in the relevant form dropdown"
+
         techniques = []
 
         for key in TECHNIQUE_LONG_NAMES:
@@ -229,6 +256,8 @@ class ExperimentSearch:
         return techniques
 
     def fetch_metabolites(self):
+        "Fetch the selected metabolites from the database to show in the form filters"
+
         chebi_ids = [c for (c, a) in self.metabolite_filters]
         if not chebi_ids:
             return []
@@ -247,6 +276,7 @@ class ExperimentSearch:
 
     @property
     def metadata(self):
+        "Attached in the HTML payload for the client side code"
         return {'totalCount': self.total_count}
 
     @property

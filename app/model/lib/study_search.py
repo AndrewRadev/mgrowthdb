@@ -15,6 +15,13 @@ from app.model.orm import (
 
 
 class StudySearch:
+    """
+    A class that fetches `Study` records filtered by the given parameters.
+
+    The different fields are used to build up SQL queries to fetch the right
+    studies, visible by the given user. The results are paginated.
+    """
+
     def __init__(
         self,
         db_session,
@@ -41,6 +48,8 @@ class StudySearch:
         self.total_count = None
 
     def fetch_results(self):
+        "Build up SQL queries to fetch studies and their total count"
+
         publish_clause          = self._build_publish_clause()
         publication_type_clause = self._build_publication_type_clause()
 
@@ -125,12 +134,14 @@ class StudySearch:
         return self.results
 
     def fetch_taxa(self):
+        "Fetch the selected taxa from the database to show in the form filters"
         return self.db_session.scalars(
             sql.select(Taxon)
             .where(Taxon.ncbiId.in_(self.ncbiIds), Taxon.isCanonical)
         ).all()
 
     def fetch_metabolites(self):
+        "Fetch the selected metabolites from the database to show in the form filters"
         return self.db_session.scalars(
             sql.select(Metabolite)
             .where(Metabolite.chebiId.in_(self.chebiIds))
@@ -138,6 +149,7 @@ class StudySearch:
 
     @property
     def metadata(self):
+        "Attached in the HTML payload for the client side code"
         return {'totalCount': self.total_count}
 
     @property
