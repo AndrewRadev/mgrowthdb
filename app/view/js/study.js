@@ -52,6 +52,7 @@ Page('.study-page', function($page) {
 
     $filterForm.ajaxSubmit({
       success: function(response) {
+
         if (updateId != lastUpdateId) {
           // Then this callback was not the last triggered one, cancel it to
           // avoid overwriting a later trigger:
@@ -60,7 +61,7 @@ Page('.study-page', function($page) {
 
         $experiments.html(response);
         $searchInput.removeClass('loading-input');
-        initTooltips();
+        initTooltips($experiments);
       }
     });
   }

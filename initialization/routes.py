@@ -38,6 +38,8 @@ def init_routes(app):
     app.add_url_rule("/about/",         view_func=landing_pages.landing_about_page)
     app.add_url_rule("/demo-projects/", view_func=landing_pages.landing_demo_projects_page)
 
+    app.add_url_rule("/id/<string:uuid>/", view_func=landing_pages.landing_id_redirect)
+
     app.add_url_rule("/help/",               view_func=help_pages.help_index_page)
     app.add_url_rule("/help/<string:name>/", view_func=help_pages.help_show_page)
 
@@ -157,7 +159,7 @@ def init_routes(app):
     )
 
     app.add_url_rule("/experiment/<string:publicId>/", view_func=experiment_pages.experiment_show_page)
-    app.add_url_rule("/project/<string:publicId>",     view_func=project_pages.project_show_page)
+    app.add_url_rule("/project/<string:publicId>/",    view_func=project_pages.project_show_page)
 
     app.add_url_rule("/taxa/<int:id>",                  view_func=taxon_pages.taxon_show_page)
     app.add_url_rule("/taxa/completion/",               view_func=taxon_pages.taxon_completion_json)
@@ -177,8 +179,11 @@ def init_routes(app):
         methods=["POST"],
     )
 
-    app.add_url_rule("/search/",          view_func=search_pages.search_index_page)
-    app.add_url_rule("/advanced-search/", view_func=search_pages.advanced_search_index_page)
+    app.add_url_rule("/search/",             view_func=search_pages.search_index_page)
+    app.add_url_rule("/search/advanced/",    view_func=search_pages.advanced_search_index_page)
+    app.add_url_rule("/search/experiments/", view_func=search_pages.experiment_search_page)
+
+    app.add_url_rule("/search/download.csv", view_func=search_pages.search_download_csv, methods=["POST"])
 
     app.add_url_rule("/profile/",       view_func=user_pages.user_show_page)
     app.add_url_rule("/login/",         view_func=user_pages.user_login_page)

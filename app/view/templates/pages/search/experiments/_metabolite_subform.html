@@ -1,0 +1,27 @@
+{% macro render_metabolite_subform(metabolite=None, action=None): %}
+  <div class="form-row flex-row small-input-row js-subform-container">
+    <div class="flex-2">
+      <select
+          style="height: 20px;"
+          name="metabolite-chebiId"
+          class="single-metabolite-select js-single-metabolite-select js-change-trigger form-input-small">
+        {% if metabolite: %}
+          <option value="{{ metabolite.chebiId }}" selected>{{ metabolite.name }} ({{ metabolite.chebiId }})</option>
+        {% endif %}
+      </select>
+    </div>
+
+    <select
+        name="metabolite-action"
+        class="form-input-blue form-input-small flex-1 js-change-trigger">
+      <option {{ "selected" if action == 'is measured' }}>is measured</option>
+      <option {{ "selected" if action == 'increases' }}>increases</option>
+      <option {{ "selected" if action == 'decreases' }}>decreases</option>
+    </select>
+
+    <a href="#" class="white-button smaller small-button flex-row flex-center js-remove-trigger">
+      <span class="icon icon-remove"></span>
+    </a>
+  </div>
+
+{% endmacro %}

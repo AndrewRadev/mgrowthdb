@@ -1,0 +1,46 @@
+{% from 'utils/_form_errors.html' import render_form_errors %}
+{% from 'pages/search/_tabs.html' import render_tabs %}
+{% from 'pages/search/studies/_form.html' import render_study_form %}
+{% from 'pages/search/studies/_results.html' import render_study_results %}
+
+{% extends '_layout.html' %}
+
+{% block title %}: Study search{% endblock %}
+
+{% block content %}
+  <div class="container search-page search-page-studies">
+    <div style="font-size: 14px; float: right">
+      {{ "searching"|help_link("❓ Help", css_class="white-button small-button") }}
+    </div>
+
+    <h1>
+      <span class="icon icon-emoji">🔍</span>
+      Explore microbial growth studies
+    </h1>
+
+    <ul class="tabs">
+      {{ render_tabs(active="studies") }}
+    </ul>
+
+    <article>
+      <p class="small">
+        The basic study search will find studies with the given fields as you
+        type. You can also scroll down and explore the available studies
+        without filtering. Click on "Search" to load a page with the search
+        parameters in the browser's URL, suitable for bookmarking or sharing.
+      </p>
+
+      <form
+          action="{{ url_for('search_index_page') }}"
+          class="simple-form margin-top-10 js-search-form">
+        {{ render_study_form(search) }}
+      </form>
+
+      <div class="clear"></div>
+
+      <ol class="results-list js-results-list">
+        {{ render_study_results(studies, search, offset) }}
+      </ol>
+    </article>
+  </div>
+{% endblock %}

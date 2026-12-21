@@ -113,6 +113,10 @@ $.fn.initAjaxSubform = function(params) {
     // Triggered before a form is removed, to do any cleanup elsewhere.
     beforeRemove: function($subform) {},
 
+    // Triggered before the AJAX call is triggered, can be used to add loading
+    // indicators.
+    beforeSubmit: function() {},
+
     // Triggered after a new form is added to the DOM, could be used to scroll
     // to the form.
     afterAdd: function($subform) {},
@@ -150,6 +154,8 @@ $.fn.initAjaxSubform = function(params) {
     let $addButton = $(e.currentTarget);
     let $form      = $addButton.parents('form');
 
+    params.beforeSubmit();
+
     $form.ajaxSubmit({
       urlParams: params.urlParams,
       success: function(response) {
@@ -176,7 +182,7 @@ $.fn.initAjaxSubform = function(params) {
           params.afterAdd($newSubform);
 
           // Initialize any new tooltips:
-          initTooltips();
+          initTooltips($newSubform);
         });
       }
     })
@@ -199,6 +205,8 @@ $.fn.initAjaxSubform = function(params) {
     // Find the location of the duplicated subform in the list:
     let $currentSubform     = $(e.currentTarget).parents('.js-subform-container').first();
     let currentSubformIndex = $currentSubform.parent().children().index($currentSubform[0]);
+
+    params.beforeSubmit();
 
     $form.ajaxSubmit({
       urlParams: params.urlParams,
@@ -241,7 +249,7 @@ $.fn.initAjaxSubform = function(params) {
           params.initializeSubform($newSubform, subformCount);
 
           // Initialize any new tooltips:
-          initTooltips();
+          initTooltips($newSubform);
 
           setTimeout(function() {
             // Scroll to container:
@@ -290,10 +298,8 @@ $.fn.initAjaxSubform = function(params) {
     }
 
     $subforms.each(function(index) {
-      params.initializeSubform($(this), index);
-
-      // Initialize any new tooltips:
-      initTooltips();
+      let $subform = $(this);
+      params.initializeSubform($subform, index);
     });
   }
 }
@@ -319,6 +325,9 @@ $.fn.initClientSideSubform = function(params) {
     // Triggered before a form is removed, to do any cleanup elsewhere.
     beforeRemove: function($subform) {},
 
+    // Triggered after a form is removed, to trigger follow-up actions.
+    afterRemove: function($subform) {},
+
     // Run any necessary javascript on the newly-created form:
     initializeSubform: function($subform, index) {},
 
@@ -341,6 +350,7 @@ $.fn.initClientSideSubform = function(params) {
     $subform.first().fadeOut(250, function() {
       params.beforeRemove($subform);
       $(this).remove();
+      params.afterRemove();
     });
   });
 
@@ -376,6 +386,6 @@ $.fn.initClientSideSubform = function(params) {
     params.afterAdd($newSubform);
 
     // Initialize any new tooltips:
-    initTooltips();
+    initTooltips($newSubform);
   });
 }

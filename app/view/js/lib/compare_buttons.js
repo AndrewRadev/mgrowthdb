@@ -69,10 +69,15 @@ function initCompareButtons($page) {
 // the session.
 //
 function updateCompareData(action, contexts, models, successCallback) {
+  let data = {
+    contexts: Array.from(contexts),
+    models:   Array.from(models),
+  };
+
   $.ajax({
     type: 'POST',
     url: `/comparison/update/${action}.json`,
-    data: JSON.stringify({'contexts': contexts, 'models': models}),
+    data: JSON.stringify(data),
     cache: false,
     contentType: 'application/json',
     processData: true,

@@ -40,6 +40,8 @@ class Experiment(OrmBase):
     communityId: Mapped[int] = mapped_column(sql.ForeignKey('Communities.id'))
     community: Mapped['Community'] = relationship(back_populates='experiments')
 
+    communitySize: Mapped[int] = mapped_column(sql.Integer)
+
     studyId: Mapped[str] = mapped_column(sql.ForeignKey('Studies.publicId'), nullable=False)
     study: Mapped['Study'] = relationship(back_populates='experiments')
 

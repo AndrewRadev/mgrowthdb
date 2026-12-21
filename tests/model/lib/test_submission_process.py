@@ -195,7 +195,6 @@ class TestSubmissionProcess(DatabaseTest):
         self.assertEqual(compartments[0].medium, media[0])
         self.assertEqual(compartments[1].medium, media[1])
 
-
     def test_compartment_creation_without_media(self):
         submission_form = SubmissionForm(submission_id=self.submission.id, db_session=self.db_session)
         submission_form.update_study_design({
@@ -292,6 +291,7 @@ class TestSubmissionProcess(DatabaseTest):
 
     def test_experiment_creation(self):
         t_ri = self.create_taxon(name='Roseburia intestinalis')
+        t_bh = self.create_taxon(name='Blautia hydrogenotrophica')
 
         submission_form = SubmissionForm(submission_id=self.submission.id, db_session=self.db_session)
         submission_form.update_study_design({
@@ -301,7 +301,7 @@ class TestSubmissionProcess(DatabaseTest):
                 {'name': 'MUCIN', 'mediumName': 'WC'}
             ],
             'communities': [
-                {'name': 'RI', 'strainIdentifiers': [f"existing|{t_ri.id}"]},
+                {'name': 'RI', 'strainIdentifiers': [f"existing|{t_ri.id}", f"existing|{t_bh.id}"]},
             ],
 
             'experiments': [{
@@ -343,6 +343,7 @@ class TestSubmissionProcess(DatabaseTest):
         experiment = experiments[0]
 
         self.assertEqual(experiment.community, communities[0])
+        self.assertEqual(experiment.communitySize, 2)
         self.assertEqual(len(experiment.compartments), 2)
         self.assertEqual(experiment.compartments, compartments)
 

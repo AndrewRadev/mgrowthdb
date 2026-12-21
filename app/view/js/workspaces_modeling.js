@@ -106,13 +106,15 @@ Page('.workspaces-modeling-page', function($page) {
         workspaceEntryId: workspaceEntryId,
       },
       success: function(response) {
-        $chart.html(response)
+        let $response = $(response);
+
+        $chart.html($response)
         $chart.find('.js-plotly-plot').each(function() {
           initPlotEvents(this);
         });
 
         $form.find('input').prop('disabled', false);
-        initTooltips();
+        initTooltips($response);
       },
       error: function() {
         $form.find('input').prop('disabled', false);
