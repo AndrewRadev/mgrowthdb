@@ -8,7 +8,7 @@ import sqlalchemy as sql
 from long_task_printer import LongTask
 
 base_dir_path  = Path('var/external_data/ncbi/')
-ncbi_taxa_path = base_dir_path / 'data_dump.csv'
+ncbi_taxa_path = base_dir_path / 'data_dump_1.csv'
 
 # Count the number of lines in the file, should be quick:
 with open(ncbi_taxa_path) as f:
@@ -29,7 +29,7 @@ with get_session() as db_session:
             with long_task.measure() as progress:
                 existing_taxon = db_session.scalars(
                     sql.select(Taxon)
-                    .where(Taxon.ncbiId == ncbi_id)
+                    .where(Taxon.ncbiId == ncbi_id, Taxon.isCanonical)
                 ).one_or_none()
 
                 if existing_taxon and existing_taxon.name == name:
@@ -41,7 +41,7 @@ with get_session() as db_session:
                     db_session.add(existing_taxon)
                     db_session.commit()
                 else:
-                    print(f"[{progress}] Working on: {(ncbi_id, name)}: Insert")
+                    print(f"[{progress}] Working on {(ncbi_id, name)}: Insert")
                     # Accumulate taxa for a batch-insert
                     data_to_insert.append({
                         'ncbiId': ncbi_id,
