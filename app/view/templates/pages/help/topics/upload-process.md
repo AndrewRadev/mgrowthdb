@@ -40,7 +40,7 @@ During partial submission on "Add" or "Duplicate", or after the final submission
 
 <h2 id="step-1">Step 1: Project and study information</h2>
 
-The first step requests basic information about the study that is being uploaded, including its name and description, but also a description of its parent project. First, you can pre-fill the title and attach a list of authors if we have an existing publication. You need to enter a [DOI](https://doi.org/) and click on "Fetch information":
+The first step requests basic information about the study that is being uploaded, including its name and description, but also a description of its parent project. First, you can pre-fill the title and attach a list of authors if there is an existing publication. You need to enter a [DOI](https://doi.org/) and click on "Fetch information":
 
 <p>
     <div style="width: 100%; text-align: center">
@@ -50,7 +50,7 @@ The first step requests basic information about the study that is being uploaded
 
 This part is optional: it's perfectly acceptable to enter unpublished data, and you can attach a pre-print or publication later, in a follow-up submission.
 
-After, you need to enter information about the study, including its title and description:
+After that, you need to enter information about the study, including its title and description:
 
 <p>
     <div style="width: 100%; text-align: center">
@@ -92,7 +92,12 @@ In step 2, all microbial strains that your study examines should be described:
     </div>
 </p>
 
-The textual input completes species and strains from an NCBI export. As you type, you should see a dropdown with names that match your text input. If you don't find your specific strain or you have a custom strain, you can use the "Add custom strain" button to define them. In that case, please provide a short description with information for your strain that might be relevant to your study.
+The textual input completes species and strains that have been imported from [NCBI](https://www.ncbi.nlm.nih.gov/datasets/taxonomy/) and from [StrainInfo](https://straininfo.dsmz.de/). As you type, you should see a dropdown with names that match your text input.
+
+We consider the designations found in NCBI to be the "canonical" ones, but you may choose to pick an alternative designation from StrainInfo for maximum accuracy. For example, your experiment may be using _Roseburia intestinalis_ from the DSMZ culture collection [DSM 14610](https://www.dsmz.de/collection/catalogue/details/culture/DSM-14610). The designation of that strain is "L1-82", but you can pick either one of [Roseburia intestinalis DSM-14610](https://straininfo.dsmz.de/strain/100933?SI-DP303702) or [Roseburia intestinalis L1-82](https://www.ncbi.nlm.nih.gov/datasets/taxonomy/536231/) in this form.
+
+ If you don't find your specific strain or you have a custom strain, you can use the "Add custom strain" button to define them based on the closest taxonomic parent you can find. In that case, please provide a short description with information for your strain that might be relevant to your study.
+
 
 <h2 id="step-3">Step 3: Measurement techniques</h2>
 
