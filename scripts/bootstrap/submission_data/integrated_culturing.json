@@ -398,6 +398,14 @@
       ]
     }
   ],
+  "media": [
+    {
+      "url": "https://doi.org/10.1016/j.ijfoodmicro.2016.05.015",
+      "name": "mMCB",
+      "components": [],
+      "description": ""
+    }
+  ],
   "compartments": [
     {
       "H2": null,
@@ -408,7 +416,6 @@
       "volume": 1500.0,
       "pressure": null,
       "initialPh": 6.8,
-      "mediumUrl": "https://doi.org/10.1016/j.ijfoodmicro.2016.05.015",
       "mediumName": "mMCB",
       "stirringMode": "",
       "stirringSpeed": 200.0,

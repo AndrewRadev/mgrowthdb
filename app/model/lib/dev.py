@@ -25,6 +25,8 @@ def bootstrap_study(db_session, study_key, user_uuid):
     with open(json_path, 'r') as f:
         submission.studyDesign = json.load(f, use_decimal=True)
 
+    submission.convert_ncbi_ids_to_database_ids(db_session)
+
     project_name = submission.studyDesign['project']['name']
     study_name   = submission.studyDesign['study']['name']
 

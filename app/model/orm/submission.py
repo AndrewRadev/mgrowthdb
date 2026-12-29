@@ -155,3 +155,62 @@ class Submission(OrmBase):
                 [zip_exe, f"all_studies.zip", '-r', f"{self.study.publicId}/"],
                 cwd=base_dir
             )
+
+    def convert_ncbi_ids_to_database_ids(self, db_session):
+        """
+        Utility function that migrates a submission that uses NCBI IDs in its
+        study design, rather than database IDs. This should not be called on
+        submissions created after around December 2026, but is meant to be used
+        to migrate old data.
+        """
+
+        from app.model.orm import Taxon
+
+        if '_strain_ncbi_ids' in self.studyDesign:
+            # We've already processed this self
+            return
+
+        # Migrate strains:
+        strain_ncbi_ids = self.studyDesign['strains']
+        self.studyDesign['_strain_ncbi_ids'] = strain_ncbi_ids
+        taxon_ids = []
+        for ncbi_id in strain_ncbi_ids:
+            taxon = db_session.scalars(
+                sql.select(Taxon)
+                .where(Taxon.ncbiId == ncbi_id, Taxon.isCanonical)
+            ).one()
+            taxon_ids.append(taxon.id)
+        self.studyDesign['strains'] = taxon_ids
+
+        # Migrate custom strains:
+        custom_strains_with_taxa = []
+        for entry in self.studyDesign['custom_strains']:
+            ncbi_id = entry['species']
+            taxon = db_session.scalars(
+                sql.select(Taxon)
+                .where(Taxon.ncbiId == ncbi_id, Taxon.isCanonical)
+            ).one()
+            entry['_species_ncbi_id'] = ncbi_id
+            entry['species'] = taxon.id
+            custom_strains_with_taxa.append(entry)
+        self.studyDesign['custom_strains'] = custom_strains_with_taxa
+
+        # Migrate community strains:
+        processed_communities = []
+        for community in self.studyDesign['communities']:
+            processed_strain_identifiers = []
+
+            for identifier in community['strainIdentifiers']:
+                if identifier.startswith('existing|'):
+                    ncbi_id = identifier.removeprefix('existing|')
+                    taxon = db_session.scalars(
+                        sql.select(Taxon)
+                        .where(Taxon.ncbiId == ncbi_id, Taxon.isCanonical)
+                    ).one()
+                    processed_strain_identifiers.append(f"existing|{taxon.id}")
+                else:
+                    processed_strain_identifiers.append(identifier)
+
+                community['strainIdentifiers'] = processed_strain_identifiers
+            processed_communities.append(community)
+        self.studyDesign['communities'] = processed_communities
