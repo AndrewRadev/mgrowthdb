@@ -136,8 +136,7 @@ def experiment_json(publicId):
                 'measurementContexts': [
                     {
                         'id': mc.id,
-                        'growthRate': mc.growthRate and float(mc.growthRate),
-                        'auc': mc.auc,
+                        **_measurement_metric_fields(mc),
                         **_measurement_technique_fields(mc),
                         **_measurement_subject_fields(mc),
                     }
@@ -180,8 +179,7 @@ def measurement_context_json(id):
         'measurementCount':     measurement_count,
         'measurementTimeUnits': 'h',
         'modelPredictionIds':   [mr.id for mr in measurement_context.modelingResults],
-        'growthRate':           measurement_context.growthRate and float(measurement_context.growthRate),
-        'auc':                  measurement_context.auc,
+        **_measurement_metric_fields(measurement_context),
         **_measurement_technique_fields(measurement_context),
         **_measurement_subject_fields(measurement_context),
     }
@@ -363,9 +361,8 @@ def bioreplicate_json(id):
         'measurementTimeUnits': 'h',
         'measurementContexts': [
             {
-                'id':         mc.id,
-                'growthRate': mc.growthRate and float(mc.growthRate),
-                'auc':        mc.auc,
+                'id': mc.id,
+                **_measurement_metric_fields(mc),
                 **_measurement_technique_fields(mc),
                 **_measurement_subject_fields(mc),
             }
@@ -446,8 +443,7 @@ def search_json():
                 'studyId':          mc.studyId,
                 'bioreplicateId':   mc.bioreplicate.id,
                 'bioreplicateName': mc.bioreplicate.name,
-                'growthRate':       mc.growthRate and float(mc.growthRate),
-                'auc':              mc.auc,
+                **_measurement_metric_fields(mc),
                 **_measurement_technique_fields(mc),
                 **_measurement_subject_fields(mc),
             }
@@ -618,6 +614,16 @@ def _get_workspace(orcidId, name, current_user):
         raise Forbidden
 
     return workspace
+
+
+def _measurement_metric_fields(measurement_context):
+    return {
+        'growthRate': measurement_context.growthRate and float(measurement_context.growthRate),
+        'auc':        measurement_context.auc,
+        'valueStart': measurement_context.valueStart,
+        'valueEnd':   measurement_context.valueEnd,
+        'valueDelta': measurement_context.valueDelta,
+    }
 
 
 def _measurement_technique_fields(measurement_context):
