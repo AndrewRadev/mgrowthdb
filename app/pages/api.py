@@ -427,7 +427,10 @@ def search_json():
         else:
             return {"error": f"Unknown search parameter: {key}"}, 400
 
-    measurement_contexts = list(results)
+    measurement_contexts = list(sorted(
+        results,
+        key=lambda mc: (mc.experiment.publicId, not mc.bioreplicate.isAverage, mc.bioreplicate.id, mc.id),
+    ))
 
     experiment_ids = sorted({mc.experiment.publicId for mc in measurement_contexts})
     study_ids      = sorted({mc.experiment.studyId for mc in measurement_contexts})
