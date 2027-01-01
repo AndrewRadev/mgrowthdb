@@ -59,6 +59,10 @@ class Bioreplicate(OrmBase):
         """
         return None
 
+    @property
+    def isAverage(self):
+        return self.calculationType == 'average'
+
     def select_contexts(self, subject_types, compartment_id=None):
         contexts = self.measurementContexts
         contexts = filter(lambda mc: mc.subjectType in subject_types, contexts)

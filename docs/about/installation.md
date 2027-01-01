@@ -29,7 +29,7 @@ The file `docker-compose-full.yml` starts a complete app with a mysql server and
 docker compose -f docker-compose-full.yml exec -it mgrowthdb_app bash
 ```
 
-While inside the container, you can run the script `./scripts/init.sh` that will create the initial structure, download ontology data from ChEBI and [JensenLab](https://jensenlab.org/), and create a few initial studies:
+While inside the container, you can run the script `./scripts/init.sh` that will create the initial structure, download external data (from [ChEBI](https://www.ebi.ac.uk/chebi/), [JensenLab](https://jensenlab.org/), [NCBI](https://www.ncbi.nlm.nih.gov/datasets/taxonomy/), [StrainInfo](https://straininfo.dsmz.de/), [MediaDive](https://mediadive.dsmz.de/)) and create a few initial studies. This may take some time, since there is a lot of data to download, but the downloads will be cached on disk, so if the task fails halfway through, you should be able to restart and resume from where the task left off.
 
 ```
 ADMIN_ORCID="1234-1234-1234-1234" ./scripts/init.sh

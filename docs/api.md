@@ -93,6 +93,9 @@ You can use the "search" endpoint to locate studies with specific properties. At
     label: string,
     growthRate?: number,
     auc?: number,
+    valueStart?: number,
+    valueEnd?: number,
+    valueDelta?: number,
     subject: {
       type: "bioreplicate"|"strain"|"metabolite",
       name: string,
@@ -103,10 +106,10 @@ You can use the "search" endpoint to locate studies with specific properties. At
 }
 ```
 
-Example search query that looks for the strain with NCBI Taxonomy ID 411483, [Faecalibacterium duncaniae](https://www.ncbi.nlm.nih.gov/datasets/taxonomy/411483/):
+Example search query that looks for the strain with NCBI Taxonomy ID 349741, [Akkermansia muciniphila ATCC BAA-835](https://www.ncbi.nlm.nih.gov/datasets/taxonomy/349741/):
 
 ```bash
-curl -s "$ROOT_URL/api/v1/search.json?strainNcbiIds=411483"
+curl -s "$ROOT_URL/api/v1/search.json?strainNcbiIds=349741"
 ```
 
 Output:
@@ -114,58 +117,35 @@ Output:
 ```json
 {
   "studies": [
-    "SMGDB00000004",
-    "SMGDB00000005"
+    "SMGDB00000012"
   ],
   "experiments": [
-    "EMGDB000000026",
-    "EMGDB000000028",
-    "EMGDB000000031",
-    "EMGDB000000032",
-    "EMGDB000000033",
-    "EMGDB000000042",
-    "EMGDB000000043"
+    "EMGDB000000094"
   ],
   "measurementTimeUnits": "h",
   "measurementContexts": [
     {
-      "id": 3460,
-      "experimentId": "EMGDB000000026",
-      "studyId": "SMGDB00000004",
-      "bioreplicateId": 60339,
-      "bioreplicateName": "FP_14",
-      "growthRate": 0.676,
-      "auc": 162710000000000.0,
-      "label": "Faecalibacterium prausnitzii A2-165 qPCR counts",
-      "techniqueType": "qpcr",
-      "techniqueOriginalUnits": "Cells/mL",
-      "techniqueUnits": "Cells/mL",
+      "id": 50905,
+      "experimentId": "EMGDB000000094",
+      "studyId": "SMGDB00000012",
+      "bioreplicateId": 89398,
+      "bioreplicateName": "Average(Bioreactor)",
+      "growthRate": 0.058,
+      "auc": null,
+      "valueStart": null,
+      "valueEnd": null,
+      "valueDelta": null,
+      "label": "Akkermansia muciniphila ATCC BAA-835 rRNA reads",
+      "techniqueType": "16s",
+      "techniqueOriginalUnits": "",
+      "techniqueUnits": "",
       "subject": {
         "type": "strain",
-        "name": "Faecalibacterium prausnitzii A2-165",
-        "NCBId": 411483
+        "name": "Akkermansia muciniphila ATCC BAA-835",
+        "NCBId": 349741
       }
     },
-    ["...13 more entries..."],
-    {
-      "id": 17009,
-      "experimentId": "EMGDB000000042",
-      "studyId": "SMGDB00000005",
-      "bioreplicateId": 62266,
-      "bioreplicateName": "A6_CS2_V7",
-      "growthRate": null,
-      "auc": 56639500.0,
-      "label": "Faecalibacterium duncaniae A2-165 FC counts",
-      "techniqueType": "fc",
-      "techniqueOriginalUnits": "Cells/μL",
-      "techniqueUnits": "Cells/mL",
-      "subject": {
-        "type": "strain",
-        "name": "Faecalibacterium duncaniae A2-165",
-        "NCBId": 411483
-      }
-    },
-    ["...17 more entries..."]
+    ["...3 more entries..."]
   ]
 }
 ```
@@ -173,6 +153,8 @@ Output:
 The results include the public identifiers of studies and experiments that include measurements of that strain. You can dig into their details with the additional API calls described below.
 
 The `measurementContexts` array includes the metadata of the measurement contexts that include the strain. You can iterate over the returned data and filter it additionally based on technique, measurement units, and so on.
+
+In this example, we searched for a specific strain. However, it's also possible to search for a genus or species by NCBI Taxonomy ID, in which case you'll get studies with strains that are descendant from those taxa, allowing you to pick a level of precision for your filter.
 
 Example 2: Searching by metabolite, in this case [N-acetylneuraminic acid](https://www.ebi.ac.uk/chebi/CHEBI:17012) with ChEBI ID 17012:
 
@@ -192,13 +174,16 @@ curl -s "$ROOT_URL/api/v1/search.json?metaboliteChebiIds=17012"
   "measurementTimeUnits": "h",
   "measurementContexts": [
     {
-      "id": 13844,
+      "id": 14082,
       "experimentId": "EMGDB000000021",
       "studyId": "SMGDB00000002",
-      "bioreplicateId": 61248,
-      "bioreplicateName": "RI_MUCIN_1",
+      "bioreplicateId": 61262,
+      "bioreplicateName": "Average(RI_MUCIN)",
       "growthRate": null,
-      "auc": 555048.0,
+      "auc": 555127.0,
+      "valueStart": "1.310",
+      "valueEnd": "1.280",
+      "valueDelta": "-0.030",
       "label": "N-acetylneuraminic acid",
       "techniqueType": "metabolite",
       "techniqueOriginalUnits": "mM",
@@ -370,6 +355,9 @@ Output structure (note that compartment values encoded as decimal numbers are re
       techniqueUnits: Unit,
       growthRate?: number,
       auc?: number,
+      valueStart?: number,
+      valueEnd?: number,
+      valueDelta?: number,
       subject: {
         type: "bioreplicate"|"strain"|"metabolite",
         name: string,
@@ -503,6 +491,9 @@ Metadata structure:
   techniqueUnits: Unit,
   growthRate?: number,
   auc?: number,
+  valueStart?: number,
+  valueEnd?: number,
+  valueDelta?: number,
   subject: {
     type: "bioreplicate"|"strain"|"metabolite",
     name: string,
@@ -517,84 +508,101 @@ Metadata structure:
 To fetch the metadata via curl:
 
 ```bash
-curl -s "$ROOT_URL/api/v1/measurement-context/1440.json"
+curl -s "$ROOT_URL/api/v1/measurement-context/14067.json"
 ```
 
 Example output:
 
 ```json
 {
-  "id": 1440,
+  "id": 14067,
   "experimentId": "EMGDB000000020",
   "studyId": "SMGDB00000002",
-  "bioreplicateId": 60329,
+  "bioreplicateId": 61261,
   "bioreplicateName": "Average(BT_WC)",
-  "techniqueType": "fc",
-  "techniqueOriginalUnits": "Cells/μL",
-  "techniqueUnits": "Cells/mL",
   "measurementCount": 14,
-  "measurementTimeUnits": "h"
+  "measurementTimeUnits": "h",
   "modelPredictionIds": [],
-  "growthRate": null,
+  "growthRate": 0.324,
+  "auc": 353023.0,
+  "valueStart": "0.007",
+  "valueEnd": "0.902",
+  "valueDelta": "0.895",
+  "label": "Community OD",
+  "techniqueType": "od",
+  "techniqueOriginalUnits": "",
+  "techniqueUnits": "",
   "subject": {
-    "type": "strain",
-    "name": "Bacteroides thetaiotaomicron VPI-5482",
-    "NCBId": 226186
-  },
+    "type": "bioreplicate",
+    "name": "Average(BT_WC)"
+  }
 }
 ```
 
-This gives us information about the specifics of the measurement context like what its technique is, what units the value is measured in, and the public ids of its containing experiment and study. To fetch the full dataset for this measurement context with "time" measured in hours:
+This gives us information about the specifics of the measurement context like what its technique is, what units the value is measured in, and the public ids of its containing experiment and study. There are several calculated metrics as well that could be used for automated sorting or filtering of data:
+
+- `growthRate`: An estimated growth rate calculated by the "Easy linear" method, if it has been calculated
+- `auc`: The area under the curve of the measurements
+- `valueStart`, `valueEnd`: The measurement values at the first and last available time points
+- `valueDelta`: The difference between the starting and ending value, potentially useful to determine if e.g. a certain metabolite is being produced or consumed
+
+To fetch the full dataset for this measurement context with "time" measured in hours:
 
 ```bash
-curl -s "$ROOT_URL/api/v1/measurement-context/1440.csv"
+curl -s "$ROOT_URL/api/v1/measurement-context/14067.csv"
 ```
 
 Example output:
 
 ```
 time,value,std
-0.0,2619.0,477.072
-4.0,36072.333,1522.018
-12.0,1003028.333,30201.503
-16.0,1106725.0,85176.706
-24.0,857815.0,62848.275
-28.0,778893.333,47670.388
-32.0,962915.0,55489.511
-38.0,675345.0,26650.222
-48.0,348478.333,102905.344
-60.0,111021.667,28523.155
-72.0,45606.667,13966.714
-96.0,13413.333,4155.786
-120.0,3215.0,461.808
+0.0,0.007,0.001
+4.0,0.036,0.002
+8.0,0.41,0.006
+12.0,0.798,0.002
+16.0,0.966,0.001
+24.0,0.701,0.005
+28.0,0.655,0.004
+32.0,0.654,0.005
+38.0,0.871,0.009
+48.0,0.912,0.007
+60.0,0.922,0.004
+72.0,0.918,0.002
+96.0,0.907,0.003
+120.0,0.902,0.003
 ```
 
 If the measurement context does not have standard deviation values, the "std" column will be present, but empty. Example measurement and its data:
 
 ```bash
-curl -s "$ROOT_URL/api/v1/measurement-context/1314.json"
-curl -s "$ROOT_URL/api/v1/measurement-context/1314.csv"
+curl -s "$ROOT_URL/api/v1/measurement-context/13839.json"
+curl -s "$ROOT_URL/api/v1/measurement-context/13839.csv"
 ```
 
 ```json
 {
-  "id": 1314,
+  "id": 13839,
   "experimentId": "EMGDB000000020",
   "studyId": "SMGDB00000002",
-  "bioreplicateId": 60315,
+  "bioreplicateId": 61247,
   "bioreplicateName": "BT_WC_3",
+  "measurementCount": 14,
+  "measurementTimeUnits": "h",
+  "modelPredictionIds": [],
+  "growthRate": null,
+  "auc": 4190690.0,
+  "valueStart": "0.570",
+  "valueEnd": "11.030",
+  "valueDelta": "10.460",
+  "label": "succinate",
   "techniqueType": "metabolite",
   "techniqueOriginalUnits": "mM",
   "techniqueUnits": "mM",
-  "measurementCount": 14,
-  "measurementTimeUnits": "h"
-  "modelPredictionIds": [],
-  "growthRate": null,
   "subject": {
     "type": "metabolite",
     "name": "succinate",
     "chebiId": 26806
-  },
+  }
 }
 ```
 
@@ -642,6 +650,9 @@ Output structure:
     techniqueUnits: Unit,
     growthRate?: number,
     auc?: number,
+    valueStart?: number,
+    valueEnd?: number,
+    valueDelta?: number,
     subject: {
       type: "bioreplicate"|"strain"|"metabolite",
       name: string,

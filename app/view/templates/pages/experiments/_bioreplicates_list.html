@@ -7,7 +7,7 @@
     {% for bioreplicate in experiment.bioreplicates %}
       {% set measurement_context_ids = bioreplicate.measurementContexts|map(attribute="id")|list %}
 
-      <li>
+      <li id="bioreplicate-{{ bioreplicate.id }}">
         <strong>{{ bioreplicate.name }}</strong>
         {{ render_action_buttons(bioreplicate, context_ids=measurement_context_ids, position='right') }}
 

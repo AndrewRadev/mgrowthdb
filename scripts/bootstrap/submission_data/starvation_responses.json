@@ -324,6 +324,19 @@
       ]
     }
   ],
+  "media": [
+    {
+      "url": "https://mediadive.dsmz.de/medium/339",
+      "name": "Wilkins-Chalgren Anaerobe Broth (WC)",
+      "components": [],
+      "description": ""
+    },
+    {
+      "name": "Mucin",
+      "components": [],
+      "description": ""
+    }
+  ],
   "compartments": [
     {
       "H2": 10.0,
@@ -334,7 +347,6 @@
       "volume": 60.0,
       "pressure": 1.0,
       "initialPh": 6.7,
-      "mediumUrl": "https://mediadive.dsmz.de/medium/339",
       "mediumName": "Wilkins-Chalgren Anaerobe Broth (WC)",
       "stirringMode": "linear",
       "stirringSpeed": 170.0,
@@ -351,7 +363,6 @@
       "volume": null,
       "pressure": null,
       "initialPh": null,
-      "mediumUrl": "",
       "mediumName": "Mucin",
       "stirringMode": "",
       "stirringSpeed": null,

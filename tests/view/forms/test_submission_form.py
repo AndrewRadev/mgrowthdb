@@ -3,7 +3,7 @@ import tests.init  # noqa: F401
 import unittest
 
 from tests.database_test import DatabaseTest
-from app.view.forms.submission_form import SubmissionForm
+from app.view.forms.submission_form import SubmissionForm, DEFAULT_STUDY_DESIGN
 
 
 class TestSubmissionForm(DatabaseTest):
@@ -116,7 +116,7 @@ class TestSubmissionForm(DatabaseTest):
         # First submission, creates project and study:
         submission = self.create_submission(
             studyUniqueID=s1.uuid,
-            studyDesign={'timeUnits': "m"},
+            studyDesign={**DEFAULT_STUDY_DESIGN, 'timeUnits': "m"},
         )
         self.db_session.add(submission)
         self.db_session.flush()
@@ -148,8 +148,8 @@ class TestSubmissionForm(DatabaseTest):
         )
 
         custom_strains = [
-            {'name': 'R. intestinalis 2',     'species': t1.id},
-            {'name': 'B. thetaiotaomicron 2', 'species': t2.id},
+            {'name': 'R. intestinalis 2 ',     'species': t1.id},
+            {'name': '  B. thetaiotaomicron 2', 'species': t2.id},
             {'name': 'R. intestinalis 3',     'species': t1.id},
             {'name': 'Nonexistent',           'species': '999'},
         ]

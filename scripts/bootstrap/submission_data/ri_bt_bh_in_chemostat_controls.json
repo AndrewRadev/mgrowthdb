@@ -133,6 +133,14 @@
       ]
     }
   ],
+  "media": [
+    {
+      "url": "https://mediadive.dsmz.de/medium/339",
+      "name": "Wilkins-Chalgren Anaerobe Broth (WC)",
+      "components": [],
+      "description": ""
+    }
+  ],
   "compartments": [
     {
       "H2": 10,
@@ -144,7 +152,6 @@
       "pressure": null,
       "initialPh": 6.4,
       "dilutionRate": 0.04,
-      "mediumUrl": "https://mediadive.dsmz.de/medium/339",
       "mediumName": "Wilkins-Chalgren Anaerobe Broth (WC)",
       "stirringMode": "",
       "stirringSpeed": null,

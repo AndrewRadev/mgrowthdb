@@ -54,19 +54,33 @@ fi
 #
 # Download and insert external data
 #
-if [ -f "var/external_data/ncbi/data_dump.csv" ]; then
+if [ -f "var/external_data/chebi/data_dump.csv" ]; then
   echo "> ChEBI data dump already downloaded"
 else
   python scripts/external/chebi/download_dump.py
 fi
 python scripts/external/chebi/insert_data.py
 
-if [ -f "var/external_data/ncbi/data_dump.csv" ]; then
-  echo "> NCBI data dump already downloaded"
+if [ -f "var/external_data/ncbi/data_dump_1.csv" ]; then
+  echo "> NCBI data dump part 1 already downloaded"
 else
-  python scripts/external/ncbi/download_dump.py
+  python scripts/external/ncbi/download_dump_1.py
 fi
-python scripts/external/ncbi/insert_data.py
+python scripts/external/ncbi/insert_data_1.py
+
+if [ -f "var/external_data/ncbi/data_dump_2.json" ]; then
+  echo "> NCBI data dump part 2 already downloaded"
+else
+  python scripts/external/ncbi/download_dump_2.py
+fi
+python scripts/external/ncbi/insert_data_2.py
+
+if [ -d "var/external_data/straininfo/cache/" ]; then
+  echo "> StrainInfo data dump already downloaded"
+else
+  python scripts/external/straininfo/download_dump.py
+fi
+python scripts/external/straininfo/insert_data.py
 
 if [ -f "var/external_data/mediadive/ingredient_dump.json" ]; then
   echo "> MediaDive data dump already downloaded"
