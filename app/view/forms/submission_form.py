@@ -178,6 +178,7 @@ class SubmissionForm:
 
         # Validate uniqueness:
         self._validate_unique_project_names()
+        self._strip_study_design_whitespace()
 
         # Check whether project exists:
         self.project_id = self._find_project_id()
@@ -198,11 +199,8 @@ class SubmissionForm:
                 strain['species_name'] = None
 
         # Save new strains
+        _strip_list_whitespace(data['custom_strains'])
         self.submission.studyDesign['custom_strains'] = data['custom_strains']
-
-        # Clean up strain names:
-        for strain_data in self.submission.studyDesign['custom_strains']:
-            strain_data['name'] = strain_data['name'].strip()
 
     def update_techniques(self, data):
         for i in range(len(data['techniques'])):
@@ -218,6 +216,7 @@ class SubmissionForm:
 
             technique_data['cellTypes'] = cell_types
 
+        _strip_list_whitespace(data['techniques'])
         self.update_study_design(data)
 
     def update_study_design(self, data):
@@ -227,6 +226,7 @@ class SubmissionForm:
             del study_design['csrf_token']
 
         self.submission.studyDesign = study_design
+        self._strip_study_design_whitespace()
 
     def update_calculations(self, data):
         self.submission.jobStatuses = {}
@@ -339,6 +339,19 @@ class SubmissionForm:
     def has_valid_study_data(self):
         return self.submission.studyDesign['study']['name'] is not None
 
+    def _strip_study_design_whitespace(self):
+        study_design = self.submission.studyDesign
+
+        _strip_dict_whitespace(study_design['project'])
+        _strip_dict_whitespace(study_design['study'])
+
+        _strip_list_whitespace(study_design['custom_strains'])
+        _strip_list_whitespace(study_design['techniques'])
+        _strip_list_whitespace(study_design['media'])
+        _strip_list_whitespace(study_design['compartments'])
+        _strip_list_whitespace(study_design['communities'])
+        _strip_list_whitespace(study_design['experiments'])
+
     def _find_project_id(self):
         if self.submission.projectUniqueID is None:
             return None
@@ -375,3 +388,14 @@ class SubmissionForm:
                 self.errors['project_name'] = ["Project name is taken"]
 
         return len(self.errors) == 0
+
+
+def _strip_list_whitespace(list):
+    for item in list:
+        _strip_dict_whitespace(item)
+
+
+def _strip_dict_whitespace(dictionary):
+    for key, value in list(dictionary.items()):
+        if isinstance(value, str):
+            dictionary[key] = value.strip()
